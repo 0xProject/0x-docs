@@ -56,9 +56,9 @@ When `destinationChain` is `bitcoin`, `destinationAddress` is required and accep
 
 Keep these funding limits in mind when selling BTC:
 
-- **One address, confirmed UTXOs only.** 0x selects confirmed UTXOs from a single `originAddress` and cannot combine UTXOs across multiple addresses.
-- **UTXO and transaction size limits.** Every sell transaction must fit within Bitcoin's standard 100,000-vbyte (400,000-weight-unit) limit. Legacy (`1...`) origins have an additional cap of 50 selected UTXOs per quote because each input embeds its full previous transaction. If your address holds many small UTXOs, consolidate them or reduce `sellAmount`.
-- **Wallet signing support.** Being able to receive BTC at an address does not guarantee that your wallet can sign PSBTs for that address type. Confirm that your wallet signs the returned PSBT with `SIGHASH_ALL` before requesting a sell quote.
+- 0x selects **confirmed UTXOs from a single `originAddress`** and cannot combine UTXOs across multiple addresses.
+- Every sell transaction must fit within Bitcoin's standard **100,000-vbyte (400,000-weight-unit) limit**. Legacy (`1...`) origins have an additional cap of **50 selected UTXOs per quote** because each input embeds its full previous transaction. If your address holds many small UTXOs, consolidate them or reduce `sellAmount`.
+- Receiving BTC at an address does not guarantee that your wallet can sign PSBTs for that address type. Confirm that your wallet signs the returned PSBT with **`SIGHASH_ALL`** before requesting a sell quote.
 
 ## Buy BTC with a token on another chain
 
@@ -172,12 +172,12 @@ const response = await fetch('https://api.0x.org/cross-chain/quotes?' + quotesPa
 const quoteResponse = await response.json();
 ```
 
-Review these response behaviors before signing:
+Review these response details before signing:
 
-- **No approval step:** `allowanceTarget` is always `null`. Bitcoin swaps do not need an approval or wrap transaction.
-- **Adjusted `sellAmount` on small remainders:** `quotes[i].sellAmount` and `steps[0].sellAmount` report the bridge deposit plus any payable service fees, before the miner fee. If wallet change is too small to create a valid change output, 0x adds that remainder to the bridge deposit instead of paying it to miners. As a result, `sellAmount` can be slightly higher than the amount you requested.
-- **Miner fee:** `gasCosts.total` reports the Bitcoin miner fee in satoshis (`sum(inputs) - sum(outputs)`).
-- **Integrator fees:** Pass `feeBps` (or `feePpm`) and a mainnet Bitcoin address in `feeRecipient` to collect fees in native BTC. Each fee is paid as its own output if it meets the recipient script's dust limit. Any fee below its recipient's dust limit is waived, stays in the bridge deposit, and is omitted from `fees.integratorFees`. See [Monetize Your App](/cross-chain/cross-chain-api/guides/monetize-your-app) for dust thresholds and rules.
+- `allowanceTarget` is always `null`. Bitcoin swaps need **no token approval and no wrap transaction**.
+- `quotes[i].sellAmount` and `steps[0].sellAmount` report the **bridge deposit plus payable service fees**, before the miner fee. If wallet change is too small to create a valid change output, 0x adds that remainder to the bridge deposit instead of paying it to miners. That remainder can make `sellAmount` **slightly higher than requested**.
+- `gasCosts.total` reports the **Bitcoin miner fee in satoshis** (`sum(inputs) - sum(outputs)`).
+- Pass `feeBps` (or `feePpm`) and a mainnet Bitcoin address in `feeRecipient` to collect **integrator fees in native BTC**. Each fee is paid as its own output if it meets the recipient script's dust limit. Any fee below that limit is **waived**, stays in the bridge deposit, and is omitted from `fees.integratorFees`. See [Monetize Your App](/cross-chain/cross-chain-api/guides/monetize-your-app) for dust thresholds and rules.
 
 <Accordion title="Example sell quote response">
 ```json
@@ -260,10 +260,10 @@ const rawTx = psbt.extractTransaction().toHex();
 ```
 
 <Accordion title="Signing details by address type">
-- **Sighash and RBF:** Sign every input with `SIGHASH_ALL`. Returned PSBTs set each input's `sequence` to `0xfffffffd`, which signals opt-in Replace-By-Fee ([BIP 125](https://bips.dev/125/)) with relative locktime disabled ([BIP 68](https://bips.dev/68/)). 0x does not build or broadcast replacement transactions.
-- **Legacy (`1...`):** 0x attaches the verified full previous transaction in `non_witness_utxo` for every legacy input. Your wallet must use a compressed public key. A single quote selects at most 50 legacy inputs; if your address holds many small UTXOs, consolidate them or reduce `sellAmount`.
+- Sign every input with **`SIGHASH_ALL`**. Returned PSBTs set each input's `sequence` to `0xfffffffd`, which signals **opt-in Replace-By-Fee** ([BIP 125](https://bips.dev/125/)) with relative locktime disabled ([BIP 68](https://bips.dev/68/)). 0x does not build or broadcast replacement transactions.
+- **Legacy (`1...`):** 0x attaches the verified full previous transaction in `non_witness_utxo` for every legacy input. Your wallet must use a **compressed public key**, and a single quote selects **at most 50 legacy inputs**.
 - **Wrapped SegWit (`3...`):** 0x derives the P2SH-P2WPKH `redeemScript` from `bitcoinOriginPublicKey` and attaches it to every input and any change output in the PSBT.
-- **Taproot (`bc1p...`):** Key-path spends require a BIP 86 tweaked Schnorr signer and the x-only `tapInternalKey` on each input before calling `signAllInputs`.
+- **Taproot (`bc1p...`):** Key-path spends require a **BIP 86 tweaked Schnorr signer** and the x-only `tapInternalKey` on each input before calling `signAllInputs`.
 </Accordion>
 
 ### 3. Broadcast the transaction
