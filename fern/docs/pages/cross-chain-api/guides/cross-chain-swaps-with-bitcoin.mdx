@@ -1,66 +1,88 @@
 ---
 title: "Cross Chain Swaps with Bitcoin"
-description: "Learn how to use the 0x Cross Chain API to quote, send, and track a cross chain swap that sells or buys native BTC."
+description: "Quote, sign, broadcast, and track cross-chain swaps that buy or sell native BTC with the 0x Cross Chain API."
 ---
 
-## Steps to Cross Chain Swap Native BTC
+Use the `/quotes` and `/status` endpoints on the 0x Cross Chain API to swap native BTC across chains:
 
-This guide will walk you through using the `/quotes` and `/status` endpoints on 0x's Cross Chain API to:
+- **Buy BTC:** sell a token on another chain and receive native BTC at a mainnet Bitcoin address.
+- **Sell BTC:** sell native BTC from a mainnet Bitcoin address and receive a token on another chain.
 
-- Buy BTC: sell a token on an EVM chain and receive native BTC at a Bitcoin address.
-- Sell BTC: sell native BTC from a Bitcoin address and receive a token on another chain.
+The examples below use USDC on Base as the other side of the swap.
 
-The examples use USDC on Base as the other side of the swap.
+## Prerequisites
 
-## Terms
+Before you start, make sure you have:
 
-| Term | Meaning |
-| --- | --- |
-| UTXO | An unspent output of an earlier Bitcoin transaction. The sell amount and the miner fee are paid from the UTXOs at your address. See [Transaction data](https://developer.bitcoin.org/devguide/transactions.html). |
-| PSBT | A Partially Signed Bitcoin Transaction. The sell quote returns one as hex. See [BIP 174](https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki). |
-| WIF | A text form of a Bitcoin private key. The sign step reads it from `BITCOIN_WIF`. |
+- A [0x API key](https://dashboard.0x.org/apps).
+- A mainnet Bitcoin address. Use a native SegWit address (`bc1q`, 42 characters) when you can.
+- **To buy BTC:** a funded EVM wallet set up as shown in [Get started](/cross-chain/cross-chain-api/guides/get-started).
+- **To sell BTC:** confirmed BTC UTXOs at one mainnet Bitcoin address that cover both the sell amount and the miner fee.
+- **To sell BTC:** a private key in WIF format stored in `BITCOIN_WIF`, plus [bitcoinjs-lib](https://github.com/bitcoinjs/bitcoinjs-lib), `ecpair`, and `tiny-secp256k1` to run the signing example.
 
-### 0. Prerequisites
-
-Make sure you have:
-
-- [0x API key](https://dashboard.0x.org/apps)
-- A mainnet Bitcoin address. Use a P2WPKH address that starts with `bc1q` when you can.
-- To buy BTC: a funded EVM wallet, set up as in [Get started](/cross-chain/cross-chain-api/guides/get-started).
-- To sell BTC: BTC at your Bitcoin address in a confirmed UTXO. The amount must cover the sell amount and the miner fee.
-- To sell BTC: a WIF in `BITCOIN_WIF`. The example uses [bitcoinjs-lib](https://github.com/bitcoinjs/bitcoinjs-lib), `ecpair`, and `tiny-secp256k1`.
-
-## Bitcoin values
+## Bitcoin request constants
 
 Use these values in every Bitcoin request:
 
-| Item | Value |
+| Field | Value |
 | --- | --- |
 | Chain name | `bitcoin` |
 | Chain ID | `999999999994` |
 | Native BTC token | `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8` |
 | Decimals | `8` |
 
-Write BTC amounts as integers in base units, the same as EVM token amounts. The base unit of BTC is the satoshi. BTC has 8 decimals, so 1 BTC = 100,000,000 satoshis.
+Pass BTC amounts as base-unit integers, the same as EVM token amounts. The base unit of BTC is the satoshi, so `1 BTC = 100000000` satoshis.
 
-<Accordion title="Supported Bitcoin address types">
-The API accepts mainnet addresses of these types:
-
-| Type | Starts with |
+<Accordion title="Bitcoin terms">
+| Term | Meaning |
 | --- | --- |
-| P2PKH | `1` |
-| P2SH | `3` |
-| P2WPKH | `bc1q`, 42 characters |
-| P2WSH | `bc1q`, 62 characters |
-| P2TR | `bc1p` |
-
+| UTXO | An unspent output from an earlier Bitcoin transaction. Your wallet funds the sell amount and the miner fee from confirmed UTXOs at `originAddress`. See [Bitcoin transaction data](https://developer.bitcoin.org/devguide/transactions.html). |
+| PSBT | A Partially Signed Bitcoin Transaction. A Bitcoin sell quote returns an unsigned PSBT encoded as hex. See [BIP 174](https://bips.dev/174/). |
+| WIF | Wallet Import Format, a text encoding of a Bitcoin private key. The signing example reads it from `BITCOIN_WIF`. |
 </Accordion>
 
-## Buy BTC with a token on an EVM chain
+## Supported Bitcoin addresses
+
+Address support differs depending on whether you are receiving or selling BTC.
+
+### Receiving BTC (`destinationAddress`)
+
+When `destinationChain` is `bitcoin`, `destinationAddress` is required and accepts any mainnet Bitcoin address type:
+
+- Legacy P2PKH (starts with `1`)
+- P2SH (starts with `3`)
+- Native SegWit P2WPKH (starts with `bc1q`, 42 characters)
+- Native SegWit P2WSH (starts with `bc1q`, 62 characters)
+- Taproot P2TR (starts with `bc1p`)
+
+### Selling BTC (`originAddress`)
+
+When `originChain` is `bitcoin`, 0x funds the payment from confirmed UTXOs at one mainnet Bitcoin address. Pass that address in `originAddress`.
+
+| Address type | Prefix | Required parameters | Notes |
+| --- | --- | --- | --- |
+| Native SegWit (P2WPKH) | `bc1q` (42 chars) | `originAddress` | Recommended default. |
+| Taproot (P2TR, key-path) | `bc1p` | `originAddress` | Omit `bitcoinOriginPublicKey`. Script-path spends are unsupported. |
+| Wrapped SegWit (P2SH-P2WPKH) | `3` | `originAddress`, `bitcoinOriginPublicKey` | Send the 33-byte compressed SEC1 public key in hex without a `0x` prefix. |
+| Legacy (P2PKH) | `1` | `originAddress` | Requires a compressed public key. A quote selects at most 50 UTXOs. |
+
+These origin setups are not supported:
+
+- Native SegWit script hash addresses (`bc1q`, 62 characters, P2WSH).
+- Multisig, P2SH-P2WSH, or other custom P2SH scripts.
+- Taproot script-path spends.
+- Legacy P2PKH addresses derived from uncompressed (65-byte) public keys.
+- Funding one swap from UTXOs spread across multiple addresses.
+
+<Note>
+Being able to receive BTC at an address does not guarantee that your wallet can sign PSBTs for that address type. Confirm that your wallet signs the returned PSBT with `SIGHASH_ALL` before requesting a sell quote.
+</Note>
+
+## Buy BTC with a token on another chain
 
 ### 1. Fetch a quote
 
-Set `destinationChain` to `bitcoin` and `buyToken` to the native BTC token.
+Set `destinationChain` to `bitcoin` and `buyToken` to `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`.
 
 ```typescript
 const quotesParams = new URLSearchParams({
@@ -70,22 +92,24 @@ const quotesParams = new URLSearchParams({
     buyToken: 'bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8', // native BTC
     sellAmount: '20000000', // 20 USDC (6 decimals)
     originAddress: '$USER_EVM_ADDRESS', // Base address that sells the USDC
-    destinationAddress: '$USER_BITCOIN_ADDRESS', // Bitcoin address that receives the BTC
+    destinationAddress: '$USER_BITCOIN_ADDRESS', // Mainnet Bitcoin address that receives the BTC
     sortQuotesBy: 'price',
     maxNumQuotes: '3',
 });
 
 const headers = {
-    '0x-api-key': '[api-key]', // Get your live API key from the 0x Dashboard (https://dashboard.0x.org/apps)
+    '0x-api-key': '[api-key]', // Get your API key from https://dashboard.0x.org/apps
 };
 
 const response = await fetch('https://api.0x.org/cross-chain/quotes?' + quotesParams.toString(), { headers });
 const quoteResponse = await response.json();
 ```
 
-`destinationAddress` is required. Without it, the API returns HTTP 400 `INPUT_INVALID` with the reason `Bitcoin destinationAddress is required`.
+If you omit `destinationAddress`, the API returns HTTP 400 `INPUT_INVALID` with the reason `Bitcoin destinationAddress is required`.
 
-### 2. Set an allowance and send the transaction
+### 2. Approve and send the transaction
+
+Check `quote.issues.allowance` first. If an allowance is needed, approve the spender and wait for confirmation before sending the swap transaction.
 
 ```typescript
 import { createWalletClient, http, erc20Abi } from 'viem';
@@ -119,14 +143,14 @@ const txHash = await walletClient.sendTransaction({
 });
 ```
 
-### 3. Monitor the cross chain execution
+### 3. Monitor execution
 
-Poll `/status` with the Base transaction hash and the `quoteId`.
+Poll `/status` with the origin transaction hash and the `quoteId` from the quote you executed.
 
 ```typescript
 const statusParams = new URLSearchParams({
     originChain: 'base',
-    originTxHash: txHash, // hash of the Base transaction from step 2
+    originTxHash: txHash, // Hash of the Base transaction from step 2
     quoteId: quoteResponse.quotes[0].quoteId,
 });
 
@@ -135,13 +159,13 @@ const statusResponse = await fetch('https://api.0x.org/cross-chain/status?' + st
 console.log(await statusResponse.json());
 ```
 
-The BTC is at `destinationAddress` when `status` is `bridge_filled`.
+When `status` reaches `bridge_filled`, the BTC has been sent to `destinationAddress`.
 
 ## Sell BTC for a token on another chain
 
 ### 1. Fetch a quote
 
-Set `originChain` to `bitcoin` and `sellToken` to the native BTC token.
+Set `originChain` to `bitcoin` and `sellToken` to `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`. If `originAddress` is a wrapped SegWit (`3...`) address, also pass its 33-byte compressed public key in `bitcoinOriginPublicKey`.
 
 ```typescript
 const quotesParams = new URLSearchParams({
@@ -150,26 +174,30 @@ const quotesParams = new URLSearchParams({
     sellToken: 'bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8', // native BTC
     buyToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
     sellAmount: '1000000', // 0.01 BTC (8 decimals)
-    originAddress: '$USER_BITCOIN_ADDRESS', // Bitcoin address that holds the BTC
+    originAddress: '$USER_BITCOIN_ADDRESS', // Bitcoin address that holds confirmed UTXOs
     destinationAddress: '$USER_EVM_ADDRESS', // Base address that receives the USDC
+    // Required only for wrapped SegWit (3...) origins:
+    // bitcoinOriginPublicKey: '02...',
     sortQuotesBy: 'price',
     maxNumQuotes: '3',
 });
 
 const headers = {
-    '0x-api-key': '[api-key]', // Get your live API key from the 0x Dashboard (https://dashboard.0x.org/apps)
+    '0x-api-key': '[api-key]', // Get your API key from https://dashboard.0x.org/apps
 };
 
 const response = await fetch('https://api.0x.org/cross-chain/quotes?' + quotesParams.toString(), { headers });
 const quoteResponse = await response.json();
 ```
 
-Check these points before you use the quote:
+Review these response behaviors before signing:
 
-- Do not send `feeBps`, `feeRecipient`, or `feeToken`. The API returns HTTP 400 with the reason `Fee collection is not supported when origin chain is Bitcoin`.
-- `allowanceTarget` is `null`. Bitcoin has no approval step and no wrap step.
+- **No approval step:** `allowanceTarget` is always `null`. Bitcoin swaps do not need an approval or wrap transaction.
+- **Adjusted `sellAmount` on small remainders:** `quotes[i].sellAmount` and `steps[0].sellAmount` report the bridge deposit plus any payable service fees, before the miner fee. If wallet change is too small to create a valid change output, 0x adds that remainder to the bridge deposit instead of paying it to miners. As a result, `sellAmount` can be slightly higher than the amount you requested.
+- **Miner fee:** `gasCosts.total` reports the Bitcoin miner fee in satoshis (`sum(inputs) - sum(outputs)`).
+- **Integrator fees:** Pass `feeBps` (or `feePpm`) and a mainnet Bitcoin address in `feeRecipient` to collect fees in native BTC. Each fee is paid as its own output if it meets the recipient script's dust limit. Any fee below its recipient's dust limit is waived, stays in the bridge deposit, and is omitted from `fees.integratorFees`. See [Monetize Your App](/cross-chain/cross-chain-api/guides/monetize-your-app) for dust thresholds and rules.
 
-<Accordion title="Example response">
+<Accordion title="Example sell quote response">
 ```json
 {
     "liquidityAvailable": true,
@@ -190,6 +218,11 @@ Check these points before you use the quote:
             "buyAmount": "<USDC base units>",
             "minBuyAmount": "<USDC base units>",
             "quoteId": "<quote id>",
+            "fees": {
+                "integratorFees": [],
+                "zeroExFee": null,
+                "bridgeNativeFee": null
+            },
             "gasCosts": {
                 "chainType": "btc",
                 "total": "<satoshis>"
@@ -221,9 +254,11 @@ Check these points before you use the quote:
 ```
 </Accordion>
 
-A Bitcoin confirmation takes about 10 minutes.
+A Bitcoin block confirmation takes about 10 minutes.
 
 ### 2. Sign the PSBT
+
+Decode the hex PSBT from `quote.transaction.details.psbt`, sign all inputs, finalize them, and extract the raw transaction hex.
 
 ```typescript
 import * as bitcoin from 'bitcoinjs-lib';
@@ -242,9 +277,16 @@ psbt.finalizeAllInputs();
 const rawTx = psbt.extractTransaction().toHex();
 ```
 
+<Accordion title="Signing details by address type">
+- **Sighash and RBF:** Sign every input with `SIGHASH_ALL`. Returned PSBTs set each input's `sequence` to `0xfffffffd`, which signals opt-in Replace-By-Fee ([BIP 125](https://bips.dev/125/)) with relative locktime disabled ([BIP 68](https://bips.dev/68/)). 0x does not build or broadcast replacement transactions.
+- **Legacy (`1...`):** 0x attaches the verified full previous transaction in `non_witness_utxo` for every legacy input. Your wallet must use a compressed public key. A single quote selects at most 50 legacy inputs; if your address holds many small UTXOs, consolidate them or reduce `sellAmount`.
+- **Wrapped SegWit (`3...`):** 0x derives the P2SH-P2WPKH `redeemScript` from `bitcoinOriginPublicKey` and attaches it to every input and any change output in the PSBT.
+- **Taproot (`bc1p...`):** Key-path spends require a BIP 86 tweaked Schnorr signer and the x-only `tapInternalKey` on each input before calling `signAllInputs`.
+</Accordion>
+
 ### 3. Broadcast the transaction
 
-[mempool.space](https://mempool.space/docs/api/rest) returns the txid.
+Submit the finalized raw transaction hex to a Bitcoin broadcast endpoint. The example below uses [mempool.space](https://mempool.space/docs/api/rest), which returns the transaction ID (txid) as plain text.
 
 ```typescript
 const broadcastResponse = await fetch('https://mempool.space/api/tx', {
@@ -259,9 +301,9 @@ if (!broadcastResponse.ok) {
 }
 ```
 
-### 4. Monitor the cross chain execution
+### 4. Monitor execution
 
-Poll `/status` with `originChain` set to `bitcoin`, `originTxHash` set to the txid, and the `quoteId`.
+Poll `/status` with `originChain` set to `bitcoin`, `originTxHash` set to the txid, and the `quoteId` from the quote you executed.
 
 ```typescript
 const statusParams = new URLSearchParams({
@@ -275,4 +317,4 @@ const statusResponse = await fetch('https://api.0x.org/cross-chain/status?' + st
 console.log(await statusResponse.json());
 ```
 
-For the status lifecycle and failure handling, see [Tracking Transaction Status](/cross-chain/cross-chain-api/key-concepts/tracking-transaction-status).
+For the full status lifecycle and failure handling, see [Tracking Transaction Status](/cross-chain/cross-chain-api/key-concepts/tracking-transaction-status).

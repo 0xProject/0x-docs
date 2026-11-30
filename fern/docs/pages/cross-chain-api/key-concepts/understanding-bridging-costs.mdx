@@ -88,4 +88,6 @@ All values in **sun** (1 TRX = 1,000,000 sun).
 { "chainType": "btc", "total": "1500" }
 ```
 
-`total` is the miner fee in **satoshis**. 1 BTC = 100,000,000 satoshis. The Bitcoin transaction in the quote already includes this fee.
+`total` is the Bitcoin miner fee in **satoshis** (`1 BTC = 100,000,000 satoshis`). It equals the sum of transaction inputs minus the sum of transaction outputs in the returned PSBT.
+
+When wallet change is too small to form a valid change output (below the dust limit for the origin address type), 0x adds that remainder to the bridge deposit instead of paying it to miners. In that case, `quotes[i].sellAmount` and `steps[0].sellAmount` are slightly higher than the requested `sellAmount` because they report the bridge deposit plus payable service fees.
