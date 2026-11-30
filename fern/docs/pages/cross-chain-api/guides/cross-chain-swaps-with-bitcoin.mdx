@@ -43,40 +43,22 @@ Pass BTC amounts as base-unit integers, the same as EVM token amounts. The base 
 
 ## Supported Bitcoin addresses
 
-Address support differs depending on whether you are receiving or selling BTC.
+When `destinationChain` is `bitcoin`, `destinationAddress` is required and accepts any mainnet Bitcoin address. When `originChain` is `bitcoin`, 0x funds the swap from confirmed UTXOs at one `originAddress` using one of the supported single-key types below.
 
-### Receiving BTC (`destinationAddress`)
+| Address type | Prefix | Receiving BTC (`destinationAddress`) | Selling BTC (`originAddress`) | Requirements for selling |
+| --- | --- | --- | --- | --- |
+| Native SegWit (P2WPKH) | `bc1q` (42 chars) | Supported | Supported | Recommended default. Pass `originAddress`. |
+| Taproot (P2TR) | `bc1p` | Supported | Supported (key-path only) | Pass `originAddress` and omit `bitcoinOriginPublicKey`. Script-path spends are unsupported. |
+| Wrapped SegWit (P2SH-P2WPKH) | `3` | Supported | Supported | Pass `originAddress` and its 33-byte compressed SEC1 public key in `bitcoinOriginPublicKey` (hex, no `0x`). |
+| Other P2SH (multisig, P2SH-P2WSH, custom) | `3` | Supported | Unsupported | Receiving only. |
+| Legacy (P2PKH) | `1` | Supported | Supported (compressed key) | Pass `originAddress`. Requires a compressed public key. At most 50 UTXOs per quote. |
+| Native SegWit script hash (P2WSH) | `bc1q` (62 chars) | Supported | Unsupported | Receiving only. |
 
-When `destinationChain` is `bitcoin`, `destinationAddress` is required and accepts any mainnet Bitcoin address type:
+Keep these funding limits in mind when selling BTC:
 
-- Legacy P2PKH (starts with `1`)
-- P2SH (starts with `3`)
-- Native SegWit P2WPKH (starts with `bc1q`, 42 characters)
-- Native SegWit P2WSH (starts with `bc1q`, 62 characters)
-- Taproot P2TR (starts with `bc1p`)
-
-### Selling BTC (`originAddress`)
-
-When `originChain` is `bitcoin`, 0x funds the payment from confirmed UTXOs at one mainnet Bitcoin address. Pass that address in `originAddress`.
-
-| Address type | Prefix | Required parameters | Notes |
-| --- | --- | --- | --- |
-| Native SegWit (P2WPKH) | `bc1q` (42 chars) | `originAddress` | Recommended default. |
-| Taproot (P2TR, key-path) | `bc1p` | `originAddress` | Omit `bitcoinOriginPublicKey`. Script-path spends are unsupported. |
-| Wrapped SegWit (P2SH-P2WPKH) | `3` | `originAddress`, `bitcoinOriginPublicKey` | Send the 33-byte compressed SEC1 public key in hex without a `0x` prefix. |
-| Legacy (P2PKH) | `1` | `originAddress` | Requires a compressed public key. A quote selects at most 50 UTXOs. |
-
-These origin setups are not supported:
-
-- Native SegWit script hash addresses (`bc1q`, 62 characters, P2WSH).
-- Multisig, P2SH-P2WSH, or other custom P2SH scripts.
-- Taproot script-path spends.
-- Legacy P2PKH addresses derived from uncompressed (65-byte) public keys.
-- Funding one swap from UTXOs spread across multiple addresses.
-
-<Note>
-Being able to receive BTC at an address does not guarantee that your wallet can sign PSBTs for that address type. Confirm that your wallet signs the returned PSBT with `SIGHASH_ALL` before requesting a sell quote.
-</Note>
+- **One address, confirmed UTXOs only.** 0x selects confirmed UTXOs from a single `originAddress` and cannot combine UTXOs across multiple addresses.
+- **UTXO and transaction size limits.** Every sell transaction must fit within Bitcoin's standard 100,000-vbyte (400,000-weight-unit) limit. Legacy (`1...`) origins have an additional cap of 50 selected UTXOs per quote because each input embeds its full previous transaction. If your address holds many small UTXOs, consolidate them or reduce `sellAmount`.
+- **Wallet signing support.** Being able to receive BTC at an address does not guarantee that your wallet can sign PSBTs for that address type. Confirm that your wallet signs the returned PSBT with `SIGHASH_ALL` before requesting a sell quote.
 
 ## Buy BTC with a token on another chain
 
