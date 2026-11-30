@@ -44,9 +44,14 @@ All API error responses follow this structure:
 | `"Multiple cross-chain operations found in transaction; provide quoteId to disambiguate"` | Pass `quoteId` from original quote. Happens with ERC-4337 bundlers. |
 | `"originChain and destinationChain must be different"` | Use different chains, this API does not support same-chain swaps. |
 | `"HyperCore is not supported as an origin chain"` | HyperCore (`999999999992`) is destination-only. |
-| `"Fee collection is not supported when origin chain is Bitcoin"` | Remove `feeBps`, `feeRecipient`, and `feeToken`. A Tron origin returns the same error with `Tron` in place of `Bitcoin`. |
+| `"Fee collection is not supported when origin chain is Tron"` | Remove `feeBps`, `feePpm`, `feeRecipient`, and `feeToken` when `originChain` is `tron`. |
 | `"Bitcoin destinationAddress is required"` | Pass a mainnet Bitcoin address as `destinationAddress` when `destinationChain` is `bitcoin`. |
-| `"Invalid Bitcoin token address format for sellToken"` | Set `sellToken` to `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`. This value is the native BTC token id. |
+| `"Invalid Bitcoin token address format for sellToken"` | Set `sellToken` to `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`. This value is the native BTC token ID. |
+| `"Bitcoin origin must be P2WPKH, compressed P2PKH, P2SH-P2WPKH, or P2TR"` | Use a supported single-key mainnet Bitcoin origin address. P2WSH (`bc1q`, 62 characters) is unsupported as an origin. |
+| `"a P2SH origin requires bitcoinOriginPublicKey to identify its P2SH-P2WPKH redeem script"` | Pass the 33-byte compressed SEC1 public key in hex without a `0x` prefix in `bitcoinOriginPublicKey`. |
+| `"bitcoinOriginPublicKey does not derive the P2SH-P2WPKH originAddress; general P2SH, P2SH-P2WSH, and multisig are unsupported"` | Verify that `bitcoinOriginPublicKey` matches `originAddress`. Multisig, P2SH-P2WSH, and custom P2SH scripts are unsupported. |
+| `"omit bitcoinOriginPublicKey for a P2TR origin"` | Remove `bitcoinOriginPublicKey` when `originAddress` is a Taproot (`bc1p...`) address. |
+| `"payment needs <N> legacy inputs; at most 50 are supported"` | Consolidate confirmed UTXOs at your legacy (`1...`) `originAddress` or reduce `sellAmount`. |
 | `"includedBridges and excludedBridges are mutually exclusive"` | Use only one of those parameters. |
 | `"feeBps and feeRecipient must have the same length"` | Match comma-separated array lengths. |
 | `"Address is not authorized for trading"` | Wallet is on a screening blocklist. `data.details[].field` shows which address. |
