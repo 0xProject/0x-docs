@@ -113,21 +113,7 @@ When multiple fees are used, the response contains `integratorFees` (array) inst
 - Each `feeRecipient` address must match the origin chain's address format.
 - The API rejects `feeBps`, `feePpm`, `feeRecipient`, and `feeToken` with HTTP 400 when the origin chain is Tron.
 
-## Bitcoin origin fees
-
-Bitcoin-origin swaps collect integrator fees in native BTC:
-
-- Pass one or more mainnet Bitcoin addresses in `feeRecipient`.
-- Omit `feeToken` or pass the native BTC token ID (`bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`).
-- Each payable fee is paid as a separate output in the Bitcoin transaction (unless routed through Relay app fees).
-- Each fee must meet the Bitcoin dust limit for its recipient address type on its own. If a fee falls below that limit, 0x waives it, leaves those satoshis in the bridge deposit, and omits it from `fees.integratorFees`.
-
-| Recipient address type | Dust limit (satoshis) |
-| --- | ---: |
-| Native SegWit (P2WPKH, `bc1q` 42 chars) | 294 |
-| Taproot (P2TR, `bc1p`) or Native SegWit (P2WSH, `bc1q` 62 chars) | 330 |
-| Wrapped SegWit or P2SH (`3`) | 540 |
-| Legacy (P2PKH, `1`) | 546 |
+A Bitcoin origin can collect integrator fees in native BTC. The payment rules and dust limits are in [Cross Chain Swaps with Bitcoin](/cross-chain/cross-chain-api/guides/cross-chain-swaps-with-bitcoin#integrator-fees).
 
 ## Pricing Considerations
 
