@@ -178,19 +178,6 @@ Review these response details before signing:
 - `quotes[i].sellAmount` and `steps[0].sellAmount` report the **bridge deposit plus payable service fees**, before the miner fee. If wallet change is too small to create a valid change output, 0x adds that remainder to the bridge deposit instead of paying it to miners. That remainder can make `sellAmount` **slightly higher than requested**.
 - `gasCosts.total` reports the **Bitcoin miner fee in satoshis** (`sum(inputs) - sum(outputs)`).
 
-### Integrator fees
-
-Pass `feeBps` or `feePpm`, and one or more mainnet Bitcoin addresses in `feeRecipient`, to collect integrator fees in native BTC. Omit `feeToken`, or set it to the native BTC token (`bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`). Parameter format matches [Monetize Your App](/cross-chain/cross-chain-api/guides/monetize-your-app).
-
-Each payable fee is a separate output in the Bitcoin transaction. The fee has to meet the dust limit for that recipient address type on its own. If a fee is below the limit, 0x waives it, leaves those satoshis in the bridge deposit, and omits it from `fees.integratorFees`.
-
-| Recipient address type | Dust limit (satoshis) |
-| --- | ---: |
-| Native SegWit (P2WPKH, `bc1q`, 42 characters) | 294 |
-| Taproot (P2TR, `bc1p`) or Native SegWit (P2WSH, `bc1q`, 62 characters) | 330 |
-| Wrapped SegWit or P2SH (`3`) | 540 |
-| Legacy (P2PKH, `1`) | 546 |
-
 <Accordion title="Example sell quote response">
 ```json
 {
@@ -312,3 +299,16 @@ console.log(await statusResponse.json());
 ```
 
 For the full status lifecycle and failure handling, see [Tracking Transaction Status](/cross-chain/cross-chain-api/key-concepts/tracking-transaction-status).
+
+## Integrator fees
+
+Pass `feeBps` or `feePpm`, and one or more mainnet Bitcoin addresses in `feeRecipient`, to collect integrator fees in native BTC. Omit `feeToken`, or set it to the native BTC token (`bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`). Parameter format matches [Monetize Your App](/cross-chain/cross-chain-api/guides/monetize-your-app).
+
+Each payable fee is a separate output in the Bitcoin transaction. The fee has to meet the dust limit for that recipient address type on its own. If a fee is below the limit, 0x waives it, leaves those satoshis in the bridge deposit, and omits it from `fees.integratorFees`.
+
+| Recipient address type | Dust limit (satoshis) |
+| --- | ---: |
+| Native SegWit (P2WPKH, `bc1q`, 42 characters) | 294 |
+| Taproot (P2TR, `bc1p`) or Native SegWit (P2WSH, `bc1q`, 62 characters) | 330 |
+| Wrapped SegWit or P2SH (`3`) | 540 |
+| Legacy (P2PKH, `1`) | 546 |
