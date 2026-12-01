@@ -15,10 +15,6 @@ The recovery path depends on where the transfer fails.
 
 **Dest retry.** If the bridge provider's call on the destination chain fails, `/status` returns `manualTransaction: null` and 0x retries that call. A successful retry changes the status to `bridge_filled`.
 
-<Note>
-**CCIP is the exception.** 0x does not yet submit dest retries for CCIP.
-</Note>
-
 <Warning>
 **Arbitrum Bridge** is the only bridge with a recovery **deadline**. 0x retries the recovery transaction a few times, but does not keep retrying until the deadline. After `deadline`, status can become `failed`.
 </Warning>
@@ -70,7 +66,7 @@ Do not stop polling on `bridge_failed` while `failure.status` is `refund_pending
 | --- | --- |
 | `refund_pending` | The bridge provider has started an automatic refund. Continue polling `/status` until the refund is complete. |
 | `refund_succeeded` | The bridge provider has issued the refund. The user receives the funds in `originAddress` or `destinationAddress`, depending on where the refund occurs. Check `failure.recovery` for the chain, token, and `settledAmount`. |
-| `manual_action_required` | The destination call did not complete and requires recovery. `manualTransaction` remains null because the user does not need to sign anything. 0x submits the recovery transaction, except for CCIP. Continue polling `/status`. |
+| `manual_action_required` | The destination call did not complete and requires recovery. `manualTransaction` remains null because the user does not need to sign anything. 0x submits the recovery transaction. Continue polling `/status`. |
 | `no_actions_required` | The bridge failed before transferring the tokens from the origin chain, so the user still has their funds and no action is required. |
 | `failed` | The recovery process failed and the status is terminal. The user cannot recover the funds through `/status`. Contact 0x support with the `zid` from the response. |
 
@@ -90,7 +86,7 @@ Do not stop polling on `bridge_failed` while `failure.status` is `refund_pending
 
 1. Poll `/status`.
 2. If `failure.status` is `refund_pending` or `refund_succeeded`, treat it as a refund. Do not ask the user to sign a transaction.
-3. If `failure.status` is `manual_action_required`, continue polling. 0x submits the destination retry unless the bridge is CCIP. Do not ask the user to sign a transaction.
+3. If `failure.status` is `manual_action_required`, continue polling. 0x submits the destination retry. Do not ask the user to sign a transaction. If it stays `manual_action_required`, contact 0x support with the `zid` from `/status`.
 4. If `failure.status` is `failed`, contact 0x support with the `zid` from `/status`.
 
 ## Refund Token and Chain
@@ -131,7 +127,7 @@ In this table, "bridge step's sell/buy token" refers to the tokens on the bridge
 | Across V4 | Automatic origin refund | Origin | Bridge step's `sellToken` |
 | Arbitrum Bridge | 0x dest retry (has deadline) | Destination | Bridge step's `buyToken` |
 | Circle Forwarder | 0x dest retry (including Solana) | Destination | Bridge step's `buyToken` |
-| CCIP | Dest retry not submitted by 0x | Destination | Bridge step's `buyToken` |
+| CCIP | 0x dest retry | Destination | Bridge step's `buyToken` |
 | Gas.zip | Automatic origin refund | Origin | Bridge step's `sellToken` |
 | HyperCore Bridge | Not tracked | - | - |
 | Linea Bridge | Not tracked | - | - |
@@ -145,6 +141,11 @@ In this table, "bridge step's sell/buy token" refers to the tokens on the bridge
 | Squid | Automatic origin refund | Origin | Bridge step's `sellToken` |
 | Stargate V2 | 0x dest retry | Destination | Bridge step's `buyToken` |
 | Superchain | 0x dest retry | Destination | Bridge step's `buyToken` |
+| xBridge | 0x dest retry | Destination | Bridge step's `buyToken` |
+
+For xBridge and CCIP, 0x submits the destination retry once the message can be executed manually, which can take some time after the failure.
+
+If xBridge rejects a message on the destination chain, for example because the receiver is invalid, the message cannot be retried. `failure.status` stays `manual_action_required` and 0x resolves the transfer with the xStocks issuer. Contact 0x support with the `zid` from `/status`.
 
 For bridges marked "Not tracked", the 0x status service does not track the recovery process. The bridge provider may still offer recovery through their own tools.
 
