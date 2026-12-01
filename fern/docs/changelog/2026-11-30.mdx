@@ -1,0 +1,41 @@
+---
+tags: []
+---
+
+#### 📣 Announcements
+
+- **Elysium is now live**: Elysium (`99901`) is generally available across the Swap, Gasless, and Cross-Chain APIs, with native DEX and launchpad coverage from launch. [See supported chains](https://docs.0x.org/docs/introduction/supported-chains).
+
+#### New Chains
+
+- **Elysium:** Now supported in Swap API, Gasless API, and Cross-Chain API (chain ID `99901`).
+
+#### New Liquidity Sources
+
+- **Arbitrum:** Added Camelot V4 (Algebra), Kaliber, Nightly, VectaSwap (Uniswap V3), and ZyberSwap V3 (Algebra).
+- **Avalanche:** Added Kaliber.
+- **Base:** Added Doppler AMM, LiquidFi, Nami (Algebra), and VectaSwap (Uniswap V3).
+- **BSC:** Added LiquidFi, OpenFour, and QomX (Uniswap V2).
+- **Elysium:** Added Aero Slipstream, Agora (Uniswap V2), Boxa, Boxa V2, Boxa V4 (Uniswap V4), CorePad, Eleos V4 (Uniswap V4), ElysPump V3 (Uniswap V3), ElysPump V4 (Uniswap V4), Elyxa V4 (Uniswap V4), Flap, Kalos (Uniswap V3), Kleos V4 (Uniswap V4), KleosSwap (Uniswap V3), Metric V2, ObolCurve, Ramses V3, Ramses DLMM, Ramses legacy (Solidly), StockiumSwap (Uniswap V3), and Uniswap V2, V3, and V4.
+- **Ethereum:** Added Aave GHO GSM, Hastra wYLDS, Lista V3 (Uniswap V3), and Nami (Algebra).
+- **HyperEVM:** Added Stockium Curve.
+- **Mantle:** Added Fluxion V3 (Uniswap V3).
+- **Monad:** Added Kuru V2 and Mento V3.
+- **Polygon:** Added Mento V3 and W-DEX (Algebra).
+- **Robinhood Chain:** Added Nami (Algebra), Ouro V3 (Uniswap V3), and PancakeSwap Infinity CL.
+
+#### New Features
+
+- **Elysium bridging in Cross-Chain API**: Elysium is quotable as both origin and destination over Relay, and as a destination for HYPE deposits from HyperEVM over the canonical Arbitrum bridge.
+- **More Bitcoin address types for selling BTC in Cross-Chain API**: Bitcoin-origin quotes now accept legacy (P2PKH), wrapped SegWit (P2SH-P2WPKH), and Taproot key-path addresses as `originAddress`. Wrapped SegWit origins must also pass `bitcoinOriginPublicKey`. [See the Bitcoin guide](https://docs.0x.org/cross-chain/cross-chain-api/guides/cross-chain-swaps-with-bitcoin).
+- **Authorization errors name the missing issuer opt-in in Cross-Chain API**: `SELL_TOKEN_NOT_AUTHORIZED_FOR_TRADE` and `BUY_TOKEN_NOT_AUTHORIZED_FOR_TRADE` now carry `data.authorization` with the token's `issuer` and a `reason` of `ISSUER_OPT_IN_REQUIRED` when your team has not opted in to that issuer.
+
+#### Bug Fixes
+
+- `/cross-chain/status` now returns `400 INPUT_INVALID` instead of `500` for malformed quote IDs.
+- `/cross-chain/status` no longer reports completed Ethereum to Linea transfers as pending when their claim is older than the recent block range.
+- Fixed native ETH quotes over the canonical Arbitrum bridge that were underfunded and could fail on execution.
+
+#### Breaking Changes
+
+- **weETH no longer bridges from Ethereum to Berachain or Scroll in Cross-Chain API**: ether.fi set these LayerZero OFT routes' rate limits to zero, so they are no longer quoted. The reverse directions remain available.
