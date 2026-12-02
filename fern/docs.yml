@@ -320,9 +320,12 @@ navigation:
         slug: need-help
         icon: fa-regular fa-circle-question
         contents:
+          - link: FAQ
+            href: /solana/need-help/faq#solana-swap-api
           - page: FAQ
             slug: faq
             path: docs/pages/introduction/faq.mdx
+            hidden: true
           - page: Contact Support
             slug: contact-support
             path: docs/pages/solana-swap-api/contact-support.mdx
