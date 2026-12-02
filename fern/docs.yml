@@ -322,7 +322,7 @@ navigation:
         contents:
           - page: FAQ
             slug: faq
-            path: docs/pages/solana-swap-api/faq.mdx
+            path: docs/pages/introduction/faq.mdx
           - page: Contact Support
             slug: contact-support
             path: docs/pages/solana-swap-api/contact-support.mdx
