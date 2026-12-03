@@ -173,7 +173,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The trading fee amounts in basis points to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feePpm`. Must be used together with feeRecipient. When multiple values are provided, must match the length of feeRecipient. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The trading fee amounts in basis points to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feePpm`. Must be used together with feeRecipient. When multiple values are provided, must match the length of feeRecipient. Note: integrator fee collection is not yet supported for Tron-originated routes. On a Bitcoin origin, a fee below the dust limit of its recipient is waived and left out of the returned fees."
                     },
                     {
                         "name": "feePpm",
@@ -183,7 +183,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The trading fee amounts in parts-per-million (PPM) to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feeBps`. Must be used together with feeRecipient. Each value must be an integer from 0 to 1000000. When multiple values are provided, must match the length of feeRecipient. e.g. 5000 PPM = 50 BPS = 0.5%. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The trading fee amounts in parts-per-million (PPM) to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feeBps`. Must be used together with feeRecipient. Each value must be an integer from 0 to 1000000. When multiple values are provided, must match the length of feeRecipient. e.g. 5000 PPM = 50 BPS = 0.5%. Note: integrator fee collection is not yet supported for Tron-originated routes. On a Bitcoin origin, a fee below the dust limit of its recipient is waived and left out of the returned fees."
                     },
                     {
                         "name": "feeRecipient",
@@ -193,7 +193,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The wallet addresses to receive trading fees on the origin chain (supports single or comma-separated values). Must be used together with feeBps or feePpm. When multiple values are provided, must match the length of feeBps or feePpm. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The wallet addresses to receive trading fees on the origin chain (supports single or comma-separated values). Must be used together with feeBps or feePpm. When multiple values are provided, must match the length of feeBps or feePpm. Note: integrator fee collection is not yet supported for Tron-originated routes. On a Bitcoin origin, a fee below the dust limit of its recipient is waived and left out of the returned fees."
                     },
                     {
                         "name": "feeToken",
@@ -203,7 +203,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The token addresses for fee collection on the origin chain (supports single or comma-separated values). Must be the same as sellToken. When multiple values are provided, must match the length of feeBps or feePpm. If omitted, defaults to sellToken. Some routes collect the integrator fee through the bridge provider instead of on-chain; the fee still goes to feeRecipient, but it comes out of the token entering the bridge, which is not sellToken when the route swaps before bridging. Read fees.integratorFee.token for the token actually charged. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The token addresses for fee collection on the origin chain (supports single or comma-separated values). Must be the same as sellToken. When multiple values are provided, must match the length of feeBps or feePpm. If omitted, defaults to sellToken. Some routes collect the integrator fee through the bridge provider instead of on-chain; the fee still goes to feeRecipient, but it comes out of the token entering the bridge, which is not sellToken when the route swaps before bridging. Read fees.integratorFee.token for the token actually charged. Note: integrator fee collection is not yet supported for Tron-originated routes."
                     },
                     {
                         "name": "sortQuotesBy",
@@ -543,6 +543,12 @@
                                                                                     },
                                                                                     {
                                                                                         "type": "string"
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "string",
+                                                                                        "enum": [
+                                                                                            "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                        ]
                                                                                     }
                                                                                 ],
                                                                                 "description": "The contract address of the token in which the integrator collected a fee"
@@ -599,6 +605,12 @@
                                                                                         },
                                                                                         {
                                                                                             "type": "string"
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "string",
+                                                                                            "enum": [
+                                                                                                "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                            ]
                                                                                         }
                                                                                     ],
                                                                                     "description": "The contract address of the token in which the integrator collected a fee"
@@ -654,6 +666,12 @@
                                                                                     },
                                                                                     {
                                                                                         "type": "string"
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "string",
+                                                                                        "enum": [
+                                                                                            "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                        ]
                                                                                     }
                                                                                 ],
                                                                                 "description": "The contract address of the token in which 0x collected a fee"
@@ -817,6 +835,12 @@
                                                                                     },
                                                                                     {
                                                                                         "type": "string"
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "string",
+                                                                                        "enum": [
+                                                                                            "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                        ]
                                                                                     }
                                                                                 ],
                                                                                 "description": "The contract address of the token in which the reimbursement fee is collected"
@@ -3170,7 +3194,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The trading fee amounts in basis points to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feePpm`. Must be used together with feeRecipient. When multiple values are provided, must match the length of feeRecipient. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The trading fee amounts in basis points to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feePpm`. Must be used together with feeRecipient. When multiple values are provided, must match the length of feeRecipient. Note: integrator fee collection is not yet supported for Tron-originated routes. On a Bitcoin origin, a fee below the dust limit of its recipient is waived and left out of the returned fees."
                     },
                     {
                         "name": "feePpm",
@@ -3180,7 +3204,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The trading fee amounts in parts-per-million (PPM) to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feeBps`. Must be used together with feeRecipient. Each value must be an integer from 0 to 1000000. When multiple values are provided, must match the length of feeRecipient. e.g. 5000 PPM = 50 BPS = 0.5%. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The trading fee amounts in parts-per-million (PPM) to charge on the origin chain (supports single or comma-separated values). Mutually exclusive with `feeBps`. Must be used together with feeRecipient. Each value must be an integer from 0 to 1000000. When multiple values are provided, must match the length of feeRecipient. e.g. 5000 PPM = 50 BPS = 0.5%. Note: integrator fee collection is not yet supported for Tron-originated routes. On a Bitcoin origin, a fee below the dust limit of its recipient is waived and left out of the returned fees."
                     },
                     {
                         "name": "feeRecipient",
@@ -3190,7 +3214,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The wallet addresses to receive trading fees on the origin chain (supports single or comma-separated values). Must be used together with feeBps or feePpm. When multiple values are provided, must match the length of feeBps or feePpm. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The wallet addresses to receive trading fees on the origin chain (supports single or comma-separated values). Must be used together with feeBps or feePpm. When multiple values are provided, must match the length of feeBps or feePpm. Note: integrator fee collection is not yet supported for Tron-originated routes. On a Bitcoin origin, a fee below the dust limit of its recipient is waived and left out of the returned fees."
                     },
                     {
                         "name": "feeToken",
@@ -3200,7 +3224,7 @@
                             "type": "string",
                             "default": ""
                         },
-                        "description": "The token addresses for fee collection on the origin chain (supports single or comma-separated values). Must be the same as sellToken. When multiple values are provided, must match the length of feeBps or feePpm. If omitted, defaults to sellToken. Some routes collect the integrator fee through the bridge provider instead of on-chain; the fee still goes to feeRecipient, but it comes out of the token entering the bridge, which is not sellToken when the route swaps before bridging. Read fees.integratorFee.token for the token actually charged. Note: integrator fee collection is not yet supported for Tron-originated or Bitcoin-originated routes."
+                        "description": "The token addresses for fee collection on the origin chain (supports single or comma-separated values). Must be the same as sellToken. When multiple values are provided, must match the length of feeBps or feePpm. If omitted, defaults to sellToken. Some routes collect the integrator fee through the bridge provider instead of on-chain; the fee still goes to feeRecipient, but it comes out of the token entering the bridge, which is not sellToken when the route swaps before bridging. Read fees.integratorFee.token for the token actually charged. Note: integrator fee collection is not yet supported for Tron-originated routes."
                     },
                     {
                         "name": "maxNumQuotes",
@@ -3309,6 +3333,12 @@
                                                                                                 },
                                                                                                 {
                                                                                                     "type": "string"
+                                                                                                },
+                                                                                                {
+                                                                                                    "type": "string",
+                                                                                                    "enum": [
+                                                                                                        "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                                    ]
                                                                                                 }
                                                                                             ],
                                                                                             "description": "The contract address of the token in which the integrator collected a fee"
@@ -3365,6 +3395,12 @@
                                                                                                     },
                                                                                                     {
                                                                                                         "type": "string"
+                                                                                                    },
+                                                                                                    {
+                                                                                                        "type": "string",
+                                                                                                        "enum": [
+                                                                                                            "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                                        ]
                                                                                                     }
                                                                                                 ],
                                                                                                 "description": "The contract address of the token in which the integrator collected a fee"
@@ -3420,6 +3456,12 @@
                                                                                                 },
                                                                                                 {
                                                                                                     "type": "string"
+                                                                                                },
+                                                                                                {
+                                                                                                    "type": "string",
+                                                                                                    "enum": [
+                                                                                                        "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                                    ]
                                                                                                 }
                                                                                             ],
                                                                                             "description": "The contract address of the token in which 0x collected a fee"
@@ -3587,6 +3629,12 @@
                                                                                                 },
                                                                                                 {
                                                                                                     "type": "string"
+                                                                                                },
+                                                                                                {
+                                                                                                    "type": "string",
+                                                                                                    "enum": [
+                                                                                                        "bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8"
+                                                                                                    ]
                                                                                                 }
                                                                                             ],
                                                                                             "description": "The contract address of the token in which the reimbursement fee is collected"
