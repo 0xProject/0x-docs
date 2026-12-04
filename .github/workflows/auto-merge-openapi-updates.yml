@@ -1,11 +1,11 @@
 name: Auto-merge OpenAPI updates
 on:
   pull_request:
-    types: [opened, synchronize, closed]
+    branches: [main]
+    types: [opened, synchronize]
 jobs:
   auto-merge:
     if: |
-      github.event.action != 'closed' &&
       startsWith(github.event.pull_request.head.ref, 'auto/update-openapi') &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login == '0x-automation[bot]'
@@ -14,31 +14,21 @@ jobs:
       pull-requests: write
       contents: write
     steps:
-      - name: Enable auto-merge
-        run: gh pr merge --auto --squash "$PR_URL"
+      - name: Merge the generated OpenAPI update
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Log merge status
-        run: |
-          echo "✅ Auto-merge enabled for PR: ${{ github.event.pull_request.html_url }}"
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" -f merge_method=squash -f sha="$PR_HEAD"
 
   publish-docs:
-    if: |
-      github.event.action == 'closed' &&
-      github.event.pull_request.merged == true &&
-      startsWith(github.event.pull_request.head.ref, 'auto/update-openapi') &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login == '0x-automation[bot]'
+    needs: auto-merge
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Install Fern
-        run: npm install -g fern-api
-
-      - name: Publish Docs
+      # GITHUB_TOKEN suppresses push workflows after a merge, but explicit dispatches run.
+      - name: Trigger the production publish from main
         env:
-          FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
-        run: fern generate --docs
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish-docs.yml --repo "$GITHUB_REPOSITORY" --ref main

@@ -31,7 +31,13 @@ fern docs dev
 
 ### Step 3: Generate your documentation
 
-If you need to resync the live docs and redeploy from local to prod, checkout your git repo locally, pull the latest from the `main` branch, and run the following command:
+To republish production from GitHub, open [Actions → Publish Docs](https://github.com/0xProject/0x-docs/actions/workflows/publish-docs.yml), choose **Run workflow**, and select `main`. From the CLI:
+
+```bash
+gh workflow run publish-docs.yml --repo 0xProject/0x-docs --ref main
+```
+
+To publish locally, check out the latest `main` and run:
 
 ```bash
 fern generate --docs

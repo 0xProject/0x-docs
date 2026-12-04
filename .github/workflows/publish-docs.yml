@@ -1,6 +1,7 @@
 name: Publish Docs
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -10,10 +11,13 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && contains(github.ref, 'refs/heads/main') && github.run_number > 1 }}
+    if: github.ref == 'refs/heads/main'
+    concurrency: publish-production-docs
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          ref: main
 
       - name: Install Fern
         run: npm install -g fern-api
