@@ -297,7 +297,7 @@ navigation:
             slug: introduction
             path: docs/pages/solana-swap-api/introduction.mdx
           - link: Example Code
-            href: https://github.com/0xProject/0x-examples/tree/main/solana-example
+            href: https://github.com/0xProject/0x-examples/tree/main/solana
             target: _blank
           - link: API Reference
             href: /api-reference/solana-swap-api/swap/instructions
