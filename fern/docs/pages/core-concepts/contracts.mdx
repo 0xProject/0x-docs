@@ -9,7 +9,7 @@ description: Learn about 0x Settler, AllowanceHolder, and Permit2 contracts.
 
 <Warning>
 
-- NEVER set an allowance on the [Settler contract](/docs/core-concepts/contracts#0x-settler-contract). Doing so may result in unintended consequences, including potential loss of tokens or exposure to security risks. The Settler contract does not support or require token allowances for its operation. Setting an allowance on the Settler contract will lead to misuse by other parties.
+- NEVER grant an ERC-20 approval directly to the [Settler contract](/docs/core-concepts/contracts#0x-settler-contract). Doing so can lead to loss of tokens.
 
 - ONLY set allowances on [AllowanceHolder](/docs/core-concepts/0x-cheat-sheet#allowanceholder-recommended) or [Permit2](/docs/core-concepts/0x-cheat-sheet#permit2-advanced-use-only) contracts, as indicated by the API responses.
 
@@ -19,7 +19,7 @@ description: Learn about 0x Settler, AllowanceHolder, and Permit2 contracts.
 
 ## Allowance Target vs. Entry Point
 
-In API v2, **allowance management** and **swap execution** are handled by **different contracts**.
+Swap API v2 identifies the **ERC-20 approval target** and the **transaction entry point** separately.
 
 #### 1. Allowance Target Contract
 
@@ -29,11 +29,9 @@ In API v2, **allowance management** and **swap execution** are handled by **diff
 
 #### 2. Entry Point Contract
 
-- **Purpose:** Executes swaps; send the `data` payload here.
+- **Purpose:** Receives the quote's `transaction.data` to execute the swap.
 - **Which contract:** 0x Settler (`/swap/permit2`) or AllowanceHolder (`/swap/allowance-holder`), depending on the approval method.
 - **How to find it:** Returned in `transaction.to`.
-
-This separation enhances security by isolating allowance management from swap execution.
 
 ## 0x Settler Contract
 
@@ -52,36 +50,133 @@ This separation enhances security by isolating allowance management from swap ex
   verification](https://github.com/0xProject/0x-settler/blob/master/audits/Bailsec%20AllowanceHolder%20FV/Bailsec_0x_%E2%80%93_AllowanceHolder_%E2%80%93_Formal_Verification_1st_FV_Report.pdf).
 </Tip>
 
-### Finding 0x Settler Contracts Addresses
+### Finding 0x Settler Contract Addresses
 
-For v2, we strongly advise **against hardcoding** any entry point contract addresses. These addresses are dynamic and depend on the current Settler deployment. Below are the recommended and alternative ways to obtain the latest Settler address.
+Use the quote's `transaction.to` as the destination for its calldata. For `/swap/permit2/quote`, this is the Settler instance targeted by the quote. For `/swap/allowance-holder/quote`, this is AllowanceHolder, which forwards the swap to Settler. Keep the quoted destination and calldata together.
 
-#### Option 1: Recommended - Use value returned by `transaction.to`
+<Tip>
+  On [contracts.0x.org](https://contracts.0x.org/), select **Latest** or **Previous** and find your chain and Settler variant. The page reads the same on-chain registry your integration can query directly.
+</Tip>
 
-- This is the **recommended** and most reliable method.
+To find the latest registered deployment, query the Settler registry at `0x00000000000004533Fe15556B1E086BB1A72cEae` **on the chain where the swap executes**. Call `ownerOf(uint256 tokenId)` with the feature ID as the token ID.
 
-- The entry point contracts returned in the APIs as `transaction.to` (see the [API reference](/api-reference/)) will always reflect the current Settler deployment automatically. No manual updates are needed.
+| Feature ID | Settler flow |
+| --- | --- |
+| `2` | Taker-submitted swaps |
+| `3` | Gasless and metatransaction flows |
+| `4` | Intents |
+| `5` | Bridge Settler |
 
-#### Option 2: Check the dashboard
+For example, `ownerOf(2)` on Base returns Base's latest registered Settler for taker-submitted swaps. Avoid hardcoding Settler addresses, which change with new deployments. See [finding the most recent deployment in the Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#how-do-i-find-the-most-recent-deployment).
 
-- The 0x team maintains a dashboard with the latest deployed addresses: https://contracts.0x.org/
+#### 0x API Dwell Time
 
-#### Option 3: Query the Settler address registry
+After deploying a new Settler, 0x runs end-to-end tests before the API starts generating calldata for it. During this interval, called **dwell time**, the registry's `ownerOf()` already returns the new deployment while the API can continue targeting the previous deployment. The **Latest** and **Previous** views on [contracts.0x.org](https://contracts.0x.org/) show the registry's deployments by chain. The quote identifies which deployment the API selected for that swap. See [0x API dwell time in the Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#0x-api-dwell-time).
 
-- You can query the on-chain Settler address registry directly to find the latest deployment by running this [this code](https://github.com/0xProject/0x-settler/?tab=readme-ov-file#examples).
+#### Validate the Settler Address
 
-- This is the same trustless data source used by the dashboard above.
+Before signing or submitting, validate the Settler address for the request on the swap chain. For a Permit2 swap quote, validate `transaction.to` with feature ID `2`. In the AllowanceHolder flow, `transaction.to` identifies AllowanceHolder. If you validate the downstream Settler, use the Settler target in the `AllowanceHolder.exec` calldata.
 
-#### Option 4: Advanced — Manual Address Reference (Not Recommended)
+1. Call `ownerOf(uint256)` with the feature ID. Stop if the call fails, reverts, or returns an invalid address, including the zero address.
+2. If the returned address matches the quoted Settler, accept it.
+3. If `ownerOf()` returned a valid address that differs from the quoted Settler, call `prev(uint128)` with the **same feature ID**. Accept only if this call returns a valid address that matches the quoted Settler. Reject a failed call, invalid address, or mismatch.
 
-- This is an **advanced and error-prone method**. Avoid hardcoding any Settler address in your integration, as addresses can change with new deployments. For accuracy and maintainability, we strongly recommend using [Option 1](/docs/core-concepts/contracts#option-1-recommended---use-value-returned-by-transactionto) to always get the latest Settler address automatically.
+#### Detect a Pause
 
-- For a comprehensive list of all Settler addresses (past, current, and predicted next hundred), [download the settler_predictions.tar.xz file here](https://github.com/0xProject/0x-examples/blob/main/settler_predictions.tar.xz).
+A pause for a Settler feature causes the registry's `ownerOf()` call for that feature to revert. Use the registry to check pause status. Quote success, the presence or absence of transaction fields, and API errors are unreliable pause signals.
 
-- In the list, each chain includes the following address types:
-  - **Taker Address (tokenId = 2)** — Used by users or smart contracts submitting swaps or trades. This is the address used when the taker (caller or end user) submits the transaction.
-  - **Metatransaction Address (tokenId = 3)** — Used when transactions are relayed or batched—e.g., for Gasless API flows. This is the address used by the meta-tx relayer
-  - **Ignore (tokenId = 4)** - Ignore this address type. Not used for integrations.
+<Warning>
+  If validation fails, stop before signing or submitting the swap. An RPC failure or malformed response also blocks validation. Call `prev()` only after a successful `ownerOf()` call that returned a valid address.
+</Warning>
+
+#### Solidity Example
+
+This example adapts the [recommended registry check in the Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#0x-api-dwell-time). Call `requireGenuineSettler(2, quotedSettler)` for a taker-submitted swap. Registry reverts and ABI decoding errors propagate to the caller.
+
+```solidity
+interface ISettlerRegistry {
+    function ownerOf(uint256 tokenId) external view returns (address);
+    function prev(uint128 featureId) external view returns (address);
+}
+
+ISettlerRegistry constant SETTLER_REGISTRY =
+    ISettlerRegistry(0x00000000000004533Fe15556B1E086BB1A72cEae);
+
+error InvalidSettler(address settler);
+
+function requireGenuineSettler(uint128 featureId, address quotedSettler) view {
+    address latest = SETTLER_REGISTRY.ownerOf(featureId);
+    if (latest == address(0) || quotedSettler == address(0)) {
+        revert InvalidSettler(quotedSettler);
+    }
+    if (latest == quotedSettler) return;
+
+    address previous = SETTLER_REGISTRY.prev(featureId);
+    if (previous != quotedSettler) revert InvalidSettler(quotedSettler);
+}
+```
+
+#### TypeScript Example
+
+This [viem](https://viem.sh/) example adapts the registry lookup from the [Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#examples). Pass an RPC URL for the quote request's chain, the request's `chainId`, and the `/swap/permit2/quote` response's `transaction.to`. The function throws when validation fails. Both registry calls use the same block if a fallback is needed.
+
+```typescript
+import {
+  createPublicClient,
+  encodeFunctionData,
+  getAddress,
+  http,
+  parseAbi,
+  zeroAddress,
+} from "viem";
+
+const registry = "0x00000000000004533Fe15556B1E086BB1A72cEae";
+const abi = parseAbi([
+  "function ownerOf(uint256 tokenId) view returns (address)",
+  "function prev(uint128 featureId) view returns (address)",
+]);
+
+export async function validatePermit2Settler(
+  rpcUrl: string,
+  chainId: number,
+  transactionTo: string,
+) {
+  const client = createPublicClient({ transport: http(rpcUrl) });
+  if ((await client.getChainId()) !== chainId) {
+    throw new Error("RPC chain does not match the quote request");
+  }
+
+  const quotedSettler = getAddress(transactionTo);
+  const featureId = 2n;
+  const blockNumber = await client.getBlockNumber();
+
+  async function readSettler(functionName: "ownerOf" | "prev") {
+    const { data } = await client.call({
+      to: registry,
+      data: encodeFunctionData({ abi, functionName, args: [featureId] }),
+      blockNumber,
+    });
+
+    // An ABI-encoded address is a 32-byte word with 12 leading zero bytes.
+    if (!data || !/^0x0{24}[0-9a-fA-F]{40}$/.test(data)) {
+      throw new Error(`Invalid registry response from ${functionName}`);
+    }
+    const address = getAddress(`0x${data.slice(-40)}`);
+    if (address === zeroAddress) {
+      throw new Error(`Registry returned the zero address from ${functionName}`);
+    }
+    return address;
+  }
+
+  const latest = await readSettler("ownerOf");
+  if (latest === quotedSettler) return;
+
+  const previous = await readSettler("prev");
+  if (previous !== quotedSettler) {
+    throw new Error("Quoted Settler does not match the registry");
+  }
+}
+```
 
 <Tip>
   Read more about [What is the difference between using AllowanceHolder and
@@ -116,7 +211,7 @@ AllowanceHolder is recommended for most integrators, and it is especially well-s
 
 The AllowanceHolder contract sits in front of 0x Settler and maintains a one-way trust relationship.
 
-When using the Swap API with AllowanceHolder, the AllowanceHolder contract is the **allowance target** (spender). It manages approvals while also serving as the **entry point contract** for executing swaps.
+When using the Swap API with AllowanceHolder, the AllowanceHolder contract is both the **ERC-20 approval target** and the **entry point** in `transaction.to`. During swap execution, AllowanceHolder grants Settler a temporary allowance within AllowanceHolder for the duration of the transaction.
 
 If the taker doesn't have an allowance set to the contract, the AllowanceHolder contract address will be returned in the `issues` object. For example,
 
@@ -176,8 +271,8 @@ Permit2 is made up of two modules:
 
 When using Swap API with Permit2:
 
-- The **Permit2 contract** is the **allowance target** (spender).
-- The **0x Settler contract** is the **entry point** for executing swaps.
+- The **Permit2 contract** is the **ERC-20 approval target**.
+- The **0x Settler contract** is the **entry point** in `transaction.to` and the spender in the signed Permit2 authorization. The token's ERC-20 approval goes to Permit2.
 
 If the taker hasn’t granted an allowance, the Permit2 contract address will be returned in `issues.allowance.spender`. For example:
 
