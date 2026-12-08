@@ -205,45 +205,29 @@ taker=0xYourTakerAddress" \
 
 ## Estimating a route-level fee
 
-The API returns fees per leg only. If you want one number for the whole route, you can combine the legs yourself:
-
-1. **Split legs (same hop):** weight each fill's fee by its `proportionBps`.
-2. **Sequential legs (multi-hop):** compound the fee of each hop.
+The API returns fees per leg only. To get one number for the whole route, add up the `poolFeePpm` of every leg, weighting each fill by its `proportionBps`. For a simple route where every fill has `proportionBps: "10000"`, this is just the sum of the fees.
 
 ```typescript
 type Fill = {
-  from: string;
-  to: string;
   proportionBps: string;
   poolFeePpm?: number | null;
 };
 
 function estimateRouteFee(fills: Fill[]) {
-  // Group fills into hops by their from → to pair
-  const hops = new Map<string, Fill[]>();
+  let totalPpm = 0;
+  let isLowerBound = false;
+
   for (const fill of fills) {
-    const key = `${fill.from}-${fill.to}`;
-    hops.set(key, [...(hops.get(key) ?? []), fill]);
-  }
-
-  let remaining = 1; // share of value left after fees
-  let complete = true;
-
-  for (const hopFills of hops.values()) {
-    let hopFee = 0;
-    for (const fill of hopFills) {
-      if (fill.poolFeePpm == null) {
-        complete = false; // unknown fee: skip it, result becomes a lower bound
-        continue;
-      }
-      hopFee += (Number(fill.proportionBps) / 10_000) * (fill.poolFeePpm / 1_000_000);
+    if (fill.poolFeePpm == null) {
+      isLowerBound = true; // unknown fee: skip it, the total becomes a lower bound
+      continue;
     }
-    remaining *= 1 - hopFee;
+    totalPpm += fill.poolFeePpm * (Number(fill.proportionBps) / 10_000);
   }
 
   return {
-    feePercent: (1 - remaining) * 100,
-    isLowerBound: !complete,
+    feePercent: totalPpm / 10_000,
+    isLowerBound,
   };
 }
 ```
@@ -261,7 +245,7 @@ This route sells BNB through four sequential legs. The last leg is a hooked Panc
 ]
 ```
 
-The known legs are 0.01%, 0.0015% and 0.25%. Compounded, that is about 0.26%. Because one leg is `null`, the route costs **at least 0.26%** in pool fees.
+The known legs add up to 100 + 15 + 2500 = 2615 ppm, or about 0.26%. Because one leg is `null`, the route costs **at least 0.26%** in pool fees.
 
 ### Handling `null` legs
 
