@@ -86,10 +86,7 @@ Do not treat `null` as `0` in user-facing displays. Show it as unknown (for exam
 
 `buyAmount` already reflects the pool fees captured in the quote. Pool fees are informational: deducting `poolFeePpm` from `buyAmount` again double-counts the fee.
 
-{/* REVIEW (confirm with Ahmed before merge):
-  1. Static fees: the 0x-labs#14177 field description says buyAmount already accounts for poolFeePpm. But in the Pump thread (Nov 18) a 15% fee on a hookless pool was "not baked in to the quote" and a user received far less than expected. Was that a buyAmount gap, or only Pump's own loss estimate (price impact only)?
-  2. Hooked pools: can a hook fee make the delivered amount fall short of buyAmount? Ahmed's Dec 3 all-hands talk implies slippage (minBuyAmount) is the protection, e.g. a 40% hook fee with 2% slippage reverts.
-*/}
+{/* REVIEW (confirm with Ahmed before merge): for hooked pools, can a hook fee make the delivered amount fall short of buyAmount? Ahmed's Dec 3 all-hands talk implies slippage (minBuyAmount) is the protection, e.g. a 40% hook fee with 2% slippage reverts. */}
 
 <Warning>
   `poolFeePpm` is for display and risk checks only. Use `buyAmount` and
