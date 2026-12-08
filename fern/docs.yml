@@ -122,9 +122,19 @@ navigation:
           - page: 0x Cheat Sheet
             slug: 0x-cheat-sheet
             path: docs/pages/core-concepts/0x-cheat-sheet.mdx
-          - page: Contracts
+          - section: Contracts
             slug: contracts
             path: docs/pages/core-concepts/contracts.mdx
+            contents:
+              - page: 0x Settler
+                slug: settler
+                path: docs/pages/core-concepts/contracts/settler.mdx
+              - page: AllowanceHolder
+                slug: allowanceholder
+                path: docs/pages/core-concepts/contracts/allowanceholder.mdx
+              - page: Permit2
+                slug: permit2
+                path: docs/pages/core-concepts/contracts/permit2.mdx
           - page: Order Types
             slug: order-types
             path: docs/pages/core-concepts/order-types.mdx
