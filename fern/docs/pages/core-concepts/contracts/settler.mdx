@@ -63,9 +63,49 @@ For example, `ownerOf(2)` on Base returns Base's latest registered Settler for t
 
 ## 0x API Dwell Time
 
-After deploying a new Settler, 0x runs end-to-end tests before the API starts generating calldata for it. During this interval, called **dwell time**, the registry's `ownerOf()` already returns the new deployment while the API can continue targeting the previous deployment. There is no fixed dwell duration or deployment schedule.
+There is some lag between the deployment of a new instance of 0x Settler and
+when 0x API begins generating calldata targeting that instance. This allows 0x
+to perform extensive end-to-end testing to ensure zero downtime for
+integrators. During this "dwell" period, a strict comparison between the
+[`.transaction.to`](/api-reference/evm-ap-is/swap/permit-2-getquote)
+field of the API response and the result of querying
+`IERC721(0x00000000000004533Fe15556B1E086BB1A72cEae).ownerOf(...)` will
+fail. For this reason, there is a fallback. If `ownerOf` does not revert, but
+the return value isn't the expected value, _**YOU SHOULD ALSO**_ query the
+selector `function prev(uint128) external view returns (address)` with the same
+argument. If the response from this function call does not revert and the result
+is the expected address, then the 0x API is in the dwell time and you may
+proceed as normal.
 
-This is why the quote's `transaction.to` can differ from the **Latest** view on [contracts.0x.org](https://contracts.0x.org/) and match the **Previous** view instead. Both are genuine. See [0x API dwell time in the Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#0x-api-dwell-time).
+Example Solidity code for checking whether Settler is genuine:
+
+```solidity
+interface IERC721Tiny {
+    function ownerOf(uint256 tokenId) external view returns (address);
+}
+interface IDeployerTiny is IERC721Tiny {
+    function prev(uint128 featureId) external view returns (address);
+}
+
+IDeployerTiny constant ZERO_EX_DEPLOYER =
+    IDeployerTiny(0x00000000000004533Fe15556B1E086BB1A72cEae);
+
+error CounterfeitSettler(address);
+
+function requireGenuineSettler(uint128 featureId, address allegedSettler)
+    internal
+    view
+{
+    // Any revert in `ownerOf` or `prev` will be bubbled. Any error in
+    // ABIDecoding the result will result in a revert without a reason string.
+    if (ZERO_EX_DEPLOYER.ownerOf(featureId) != allegedSettler
+        && ZERO_EX_DEPLOYER.prev(featureId) != allegedSettler) {
+        revert CounterfeitSettler(allegedSettler);
+    }
+}
+```
+
+The **Latest** and **Previous** views on [contracts.0x.org](https://contracts.0x.org/) show the `ownerOf` and `prev` results for each chain. See [0x API dwell time in the Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#0x-api-dwell-time).
 
 ## Validate the Settler Address
 
@@ -87,33 +127,6 @@ A pause for a Settler feature causes the registry's `ownerOf()` call for that fe
 <Warning>
   If validation fails, stop before signing or submitting the swap. An RPC failure or malformed response also blocks validation. Call `prev()` only after a successful `ownerOf()` call that returned a valid address.
 </Warning>
-
-## Solidity Example
-
-This example adapts the [recommended registry check in the Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#0x-api-dwell-time). Call `requireGenuineSettler(2, quotedSettler)` for a taker-submitted swap. Registry reverts and ABI decoding errors propagate to the caller.
-
-```solidity
-interface ISettlerRegistry {
-    function ownerOf(uint256 tokenId) external view returns (address);
-    function prev(uint128 featureId) external view returns (address);
-}
-
-ISettlerRegistry constant SETTLER_REGISTRY =
-    ISettlerRegistry(0x00000000000004533Fe15556B1E086BB1A72cEae);
-
-error InvalidSettler(address settler);
-
-function requireGenuineSettler(uint128 featureId, address quotedSettler) view {
-    address latest = SETTLER_REGISTRY.ownerOf(featureId);
-    if (latest == address(0) || quotedSettler == address(0)) {
-        revert InvalidSettler(quotedSettler);
-    }
-    if (latest == quotedSettler) return;
-
-    address previous = SETTLER_REGISTRY.prev(featureId);
-    if (previous != quotedSettler) revert InvalidSettler(quotedSettler);
-}
-```
 
 ## TypeScript Example
 
