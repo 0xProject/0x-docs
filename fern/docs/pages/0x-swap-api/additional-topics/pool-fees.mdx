@@ -37,7 +37,9 @@ Use it to:
 | `1000`       | 0.1%    | 10 bps       |
 | `10000`      | 1%      | 100 bps      |
 
-### What it covers
+---
+
+## What it covers
 
 - **Returned for static-fee pools only:** Uniswap v3, PancakeSwap v3, SushiSwap v3, and Uniswap v4 and PancakeSwap Infinity pools without hooks.
 - **`null` for everything else**, including hooked pools and RFQ. `null` means the fee is unknown, not zero. Never display it as `0`.
@@ -151,7 +153,7 @@ const highFeeLegs = quote.route.fills.filter(
 
 ## Estimate a route-level fee
 
-Add up `poolFeePpm` across the legs, weighting each fill by its `proportionBps`. Skip `null` legs and label the result as a minimum, for example "at least 0.26%".
+Add up `poolFeePpm` across the legs, weighting each fill by its `proportionBps`.
 
 ```typescript
 function estimateRouteFee(fills: { proportionBps: string; poolFeePpm?: number | null }[]) {
@@ -182,6 +184,10 @@ For example, this four-leg route on BNB Chain ends in a hooked pool:
 ```
 
 100 + 15 + 2500 = 2615 ppm, so the route costs **at least 0.26%** in pool fees.
+
+### Handling `null` legs
+
+If any leg has `poolFeePpm: null`, the combined number only counts the legs with a known fee. The route costs **at least** that much. Label it that way in your UI, for example "≥ 0.26%" or "at least 0.26% (some pool fees unknown)".
 
 ---
 
