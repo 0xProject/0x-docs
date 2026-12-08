@@ -1,0 +1,203 @@
+---
+title: "Pool Fees (poolFeePpm)"
+description: "Read the liquidity pool fee charged on each leg of a Swap API route using the poolFeePpm field."
+---
+
+## Overview
+
+Each fill in `route.fills` includes `poolFeePpm`: the fee charged by the pool used on that leg, in parts per million. It is returned on **price** and **quote** responses for both AllowanceHolder and Permit2.
+
+Use it to:
+
+- Show users the full cost of a swap, including pool fees
+- Warn users, or block the trade, when a route goes through a high-fee pool
+- Show a fee breakdown for each hop in the route
+
+---
+
+## How it works
+
+```json
+"fills": [
+  {
+    "from": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+    "source": "Uniswap_V3",
+    "proportionBps": "10000",
+    "poolFeePpm": 100
+  }
+]
+```
+
+1,000,000 ppm = 100%. Divide by `10000` for percent, or by `100` for basis points.
+
+| `poolFeePpm` | Percent | Basis points |
+| ------------ | ------- | ------------ |
+| `100`        | 0.01%   | 1 bps        |
+| `1000`       | 0.1%    | 10 bps       |
+| `10000`      | 1%      | 100 bps      |
+
+### What it covers
+
+- **Returned for static-fee pools only:** Uniswap v3, PancakeSwap v3, SushiSwap v3, and Uniswap v4 and PancakeSwap Infinity pools without hooks.
+- **`null` for everything else**, including hooked pools and RFQ. `null` means the fee is unknown, not zero. Never display it as `0`.
+- **Not included:** fee-on-transfer token taxes, dynamic hook fees, and the small protocol fee Uniswap v4 and PancakeSwap Infinity pools may charge on top.
+- **Do not deduct it from `buyAmount`.** `buyAmount` already accounts for pool fees.
+
+{/* REVIEW (confirm with Ahmed before merge): for hooked pools, can a hook fee make the delivered amount fall short of buyAmount? Ahmed's Dec 3 all-hands talk implies slippage (minBuyAmount) is the protection, e.g. a 40% hook fee with 2% slippage reverts. */}
+
+---
+
+## Example
+
+<Tabs>
+  <Tab title="TypeScript">
+
+```typescript
+const params = new URLSearchParams({
+  chainId: "1",
+  sellToken: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", // USDC
+  buyToken: "0xdac17f958d2ee523a2206206994597c13d831ec7", // USDT
+  sellAmount: "100000000", // 100 USDC
+  taker: "0xYourTakerAddress",
+});
+
+const response = await fetch(
+  `https://api.0x.org/swap/allowance-holder/price?${params}`,
+  {
+    headers: {
+      "0x-api-key": process.env.ZEROX_API_KEY!,
+      "0x-version": "v2",
+    },
+  },
+);
+
+const price = await response.json();
+
+for (const fill of price.route.fills) {
+  const fee =
+    fill.poolFeePpm == null
+      ? "unknown"
+      : `${fill.poolFeePpm / 10_000}%`;
+  console.log(`${fill.source}: ${fee}`);
+}
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+params = {
+    "chainId": "1",
+    "sellToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",  # USDC
+    "buyToken": "0xdac17f958d2ee523a2206206994597c13d831ec7",   # USDT
+    "sellAmount": "100000000",  # 100 USDC
+    "taker": "0xYourTakerAddress",
+}
+
+response = requests.get(
+    "https://api.0x.org/swap/allowance-holder/price",
+    headers={
+        "0x-api-key": os.environ["ZEROX_API_KEY"],
+        "0x-version": "v2",
+    },
+    params=params,
+)
+
+price = response.json()
+
+for fill in price["route"]["fills"]:
+    ppm = fill.get("poolFeePpm")
+    fee = "unknown" if ppm is None else f"{ppm / 10_000}%"
+    print(f"{fill['source']}: {fee}")
+```
+
+  </Tab>
+  <Tab title="cURL">
+
+```bash
+curl "https://api.0x.org/swap/allowance-holder/price?\
+chainId=1&\
+sellToken=0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48&\
+buyToken=0xdac17f958d2ee523a2206206994597c13d831ec7&\
+sellAmount=100000000&\
+taker=0xYourTakerAddress" \
+  -H "0x-api-key: $ZEROX_API_KEY" \
+  -H "0x-version: v2" \
+  | jq '.route.fills[] | {source, proportionBps, poolFeePpm}'
+```
+
+  </Tab>
+</Tabs>
+
+---
+
+## Flag high-fee pools
+
+Some long-tail tokens trade in pools with very high fees. Warn users, or block the trade, above a threshold you choose:
+
+```typescript
+const HIGH_FEE_PPM = 10_000; // 1%
+
+const highFeeLegs = quote.route.fills.filter(
+  (fill) => fill.poolFeePpm != null && fill.poolFeePpm >= HIGH_FEE_PPM,
+);
+```
+
+---
+
+## Estimate a route-level fee
+
+Add up `poolFeePpm` across the legs, weighting each fill by its `proportionBps`. Skip `null` legs and label the result as a minimum, for example "at least 0.26%".
+
+```typescript
+function estimateRouteFee(fills: { proportionBps: string; poolFeePpm?: number | null }[]) {
+  let totalPpm = 0;
+  let isLowerBound = false;
+
+  for (const fill of fills) {
+    if (fill.poolFeePpm == null) {
+      isLowerBound = true;
+      continue;
+    }
+    totalPpm += fill.poolFeePpm * (Number(fill.proportionBps) / 10_000);
+  }
+
+  return { feePercent: totalPpm / 10_000, isLowerBound };
+}
+```
+
+For example, this four-leg route on BNB Chain ends in a hooked pool:
+
+```json
+"fills": [
+  { "source": "PancakeSwap_V3",          "proportionBps": "10000", "poolFeePpm": 100 },
+  { "source": "PancakeSwap_Infinity_CL", "proportionBps": "10000", "poolFeePpm": 15 },
+  { "source": "PancakeSwap_V3",          "proportionBps": "10000", "poolFeePpm": 2500 },
+  { "source": "PancakeSwap_Infinity_CL", "proportionBps": "10000", "poolFeePpm": null }
+]
+```
+
+100 + 15 + 2500 = 2615 ppm, so the route costs **at least 0.26%** in pool fees.
+
+---
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why is poolFeePpm null for some fills?">
+    0x returns `poolFeePpm` only for Uniswap v3, Uniswap v4 and PancakeSwap Infinity pools without hooks, PancakeSwap v3 and SushiSwap v3. Hooked pools and all other sources, including RFQ, return `null`. It does not mean the fill is free.
+  </Accordion>
+  <Accordion title="Should I subtract poolFeePpm from buyAmount?">
+    No. `buyAmount` already reflects the pool fees in the quote. Subtracting them again double-counts the fee.
+  </Accordion>
+  <Accordion title="Does poolFeePpm include token taxes or hook fees?">
+    No. It covers the pool's fixed fee only. Fee-on-transfer taxes and protocol fees are not included in this parameter, and legs through hooked pools return `null`.
+  </Accordion>
+  <Accordion title="How do I calculate the total fee for the whole route?">
+    See [Estimate a route-level fee](#estimate-a-route-level-fee) to combine the legs yourself.
+  </Accordion>
+</AccordionGroup>
