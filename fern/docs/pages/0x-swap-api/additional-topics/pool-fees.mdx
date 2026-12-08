@@ -12,10 +12,11 @@ Use it to:
 - Show a fee breakdown for each hop in the route
 
 <Info>
-  **Static-fee pools only.** `poolFeePpm` is set for Uniswap v3, PancakeSwap v3
-  and SushiSwap v3, plus Uniswap v4 and PancakeSwap Infinity pools without
-  hooks. Hooked pools and all other sources return `null`. See [What
-  `poolFeePpm` covers](#what-poolfeeppm-covers).
+  **Returned for static-fee pools only.** `poolFeePpm` is set for Uniswap v3,
+  PancakeSwap v3 and SushiSwap v3, plus Uniswap v4 and PancakeSwap Infinity
+  pools without hooks. Hooked pools and all other sources return `null`.
+  Fee-on-transfer token taxes and dynamic hook fees are not included in this
+  parameter. See [What `poolFeePpm` covers](#what-poolfeeppm-covers).
 
   Returned on **price** and **quote** responses, for both AllowanceHolder and
   Permit2.
@@ -236,7 +237,7 @@ If any leg has `poolFeePpm: null`, the combined number only counts the legs with
     No. `buyAmount` already reflects the pool fees in the quote. Subtracting them again double-counts the fee.
   </Accordion>
   <Accordion title="Does poolFeePpm include token taxes or hook fees?">
-    No. It covers the pool's fixed fee only. Fee-on-transfer taxes and protocol fees are not included, and legs through hooked pools return `null`.
+    No. It covers the pool's fixed fee only. Fee-on-transfer taxes and protocol fees are not included in this parameter, and legs through hooked pools return `null`.
   </Accordion>
   <Accordion title="How do I calculate the total fee for the whole route?">
     See [Estimating a route-level fee](#estimating-a-route-level-fee) to combine the legs yourself.
