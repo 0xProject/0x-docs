@@ -56,19 +56,19 @@ To convert: `percent = poolFeePpm / 10000` and `bps = poolFeePpm / 100`.
 
 ## What `poolFeePpm` covers
 
-`poolFeePpm` is the **fixed** fee set in the pool's key. It is returned for these sources:
+`poolFeePpm` is the **fixed** fee set in the pool's key.
 
-| Source                         | `poolFeePpm`          |
-| ------------------------------ | --------------------- |
-| Uniswap v3                     | Returned              |
-| Uniswap v4 (pools without hooks) | Returned            |
-| PancakeSwap v3                 | Returned              |
-| PancakeSwap Infinity (pools without hooks) | Returned  |
-| SushiSwap v3                   | Returned              |
-| Uniswap v4 / PancakeSwap Infinity **hooked** pools | `null` |
-| All other sources (including RFQ) | `null`             |
+**Returns a fee:**
 
-Hooked pools return `null` because a hook can set or change the fee on each swap, so there is no fixed fee to report.
+- Uniswap v3
+- PancakeSwap v3
+- SushiSwap v3
+- Uniswap v4 and PancakeSwap Infinity pools **without hooks**
+
+**Returns `null`:**
+
+- Uniswap v4 and PancakeSwap Infinity pools **with hooks**: a hook can set or change the fee on each swap, so there is no fixed fee to report
+- All other sources, including RFQ
 
 `poolFeePpm` does not include:
 
