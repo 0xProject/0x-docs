@@ -5,6 +5,8 @@ description: "Read the liquidity pool fee charged on each leg of a Swap API rout
 
 The Swap API returns the fee each liquidity pool charges on every leg of a route. Each fill in `route.fills` includes a `poolFeePpm` field: the pool's fixed fee in parts per million.
 
+**`poolFeePpm` covers static-fee pools only:** Uniswap v3, PancakeSwap v3 and SushiSwap v3, plus Uniswap v4 and PancakeSwap Infinity pools without hooks. Hooked pools and all other sources return `null`. See [What `poolFeePpm` covers](#what-poolfeeppm-covers).
+
 This unlocks use cases like:
 
 - Showing users the full expected cost of a swap: price impact **plus** pool fees
@@ -45,8 +47,7 @@ Each entry in `route.fills` describes one leg of the route, and each one has a `
 | `poolFeePpm` | Percent | Basis points |
 | ------------ | ------- | ------------ |
 | `100`        | 0.01%   | 1 bps        |
-| `500`        | 0.05%   | 5 bps        |
-| `3000`       | 0.3%    | 30 bps       |
+| `1000`       | 0.1%    | 10 bps       |
 | `10000`      | 1%      | 100 bps      |
 
 To convert: `percent = poolFeePpm / 10000` and `bps = poolFeePpm / 100`.
