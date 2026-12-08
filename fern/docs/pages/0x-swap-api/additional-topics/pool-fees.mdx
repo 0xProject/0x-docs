@@ -56,45 +56,13 @@ To convert: `percent = poolFeePpm / 10000` and `bps = poolFeePpm / 100`.
 
 ## What `poolFeePpm` covers
 
-`poolFeePpm` is the **fixed** fee set in the pool's key.
+`poolFeePpm` is set for Uniswap v3, PancakeSwap v3, SushiSwap v3, and Uniswap v4 and PancakeSwap Infinity pools without hooks. For every other source, including hooked pools, it is `null`. `null` means the fee is unknown, not that it is zero.
 
-**Returns a fee:**
+Fee-on-transfer token taxes and dynamic hook fees are not included. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top.
 
-- Uniswap v3
-- PancakeSwap v3
-- SushiSwap v3
-- Uniswap v4 and PancakeSwap Infinity pools **without hooks**
-
-**Returns `null`:**
-
-- Uniswap v4 and PancakeSwap Infinity pools **with hooks**: a hook can set or change the fee on each swap, so there is no fixed fee to report
-- All other sources, including RFQ
-
-`poolFeePpm` does not include:
-
-- **Fee-on-transfer token taxes.** See [Buy/Sell Tax Support](/evm/0x-swap-api/additional-topics/buy-sell-tax-support) for those.
-- **Dynamic hook fees.** Legs through hooked pools return `null` instead.
-- **Protocol fees.** Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top of the pool fee.
-- **0x or integrator fees.** Those are returned in the `fees` object. See [Monetize Your App](/evm/0x-swap-api/guides/monetize-your-app-using-swap).
-
-### `null` means unknown, not zero
-
-When 0x cannot determine a pool's fee, `poolFeePpm` is `null`. This is the case for hooked pools and for every source not listed above. A `null` value means **the fee is unknown**. It does **not** mean the pool is free.
-
-Do not treat `null` as `0` in user-facing displays. Show it as unknown (for example "—" or "n/a").
-
-### Do not deduct pool fees from `buyAmount`
-
-`buyAmount` already reflects the pool fees captured in the quote. Pool fees are informational: deducting `poolFeePpm` from `buyAmount` again double-counts the fee.
+`buyAmount` already accounts for this fee, so do not deduct it again.
 
 {/* REVIEW (confirm with Ahmed before merge): for hooked pools, can a hook fee make the delivered amount fall short of buyAmount? Ahmed's Dec 3 all-hands talk implies slippage (minBuyAmount) is the protection, e.g. a 40% hook fee with 2% slippage reverts. */}
-
-<Warning>
-  `poolFeePpm` is for display and risk checks only. Use `buyAmount` and
-  `minBuyAmount` for what the user will receive. For legs where
-  `poolFeePpm` is `null`, set a slippage tolerance you are comfortable with:
-  `minBuyAmount` is what protects the user if a pool charges an unexpected fee.
-</Warning>
 
 ### Watch for high-fee pools
 
