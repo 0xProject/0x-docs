@@ -5,7 +5,7 @@ description: "Read the liquidity pool fee charged on each leg of a Swap API rout
 
 ## Overview
 
-Each fill in `route.fills` includes `poolFeePpm`: the fee charged by the pool used on that leg, in parts per million. It is returned on **price** and **quote** responses for both AllowanceHolder and Permit2.
+The Swap API returns the fee each liquidity pool charges on every leg of a route. Each fill in `route.fills` includes `poolFeePpm`: the fee charged by the pool used on that leg, in parts per million. It is returned on **price** and **quote** responses for both AllowanceHolder and Permit2.
 
 Use it to:
 
