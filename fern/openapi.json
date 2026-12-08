@@ -521,7 +521,7 @@
                                       "poolFeePpm": {
                                         "type": "integer",
                                         "nullable": true,
-                                        "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                        "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                       }
                                     },
                                     "required": [
@@ -998,7 +998,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -1072,7 +1072,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -1340,8 +1340,9 @@
                       {
                         "from": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
                         "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-                        "source": "SolidlyV3",
-                        "proportionBps": "10000"
+                        "source": "Uniswap_V3",
+                        "proportionBps": "10000",
+                        "poolFeePpm": 100
                       }
                     ],
                     "tokens": [
@@ -1951,7 +1952,7 @@
                                       "poolFeePpm": {
                                         "type": "integer",
                                         "nullable": true,
-                                        "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                        "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                       }
                                     },
                                     "required": [
@@ -2460,7 +2461,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -2534,7 +2535,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -2832,8 +2833,9 @@
                       {
                         "from": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
                         "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-                        "source": "SolidlyV3",
-                        "proportionBps": "10000"
+                        "source": "Uniswap_V3",
+                        "proportionBps": "10000",
+                        "poolFeePpm": 100
                       }
                     ],
                     "tokens": [
@@ -3450,7 +3452,7 @@
                                       "poolFeePpm": {
                                         "type": "integer",
                                         "nullable": true,
-                                        "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                        "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                       }
                                     },
                                     "required": [
@@ -3927,7 +3929,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -4001,7 +4003,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -4269,8 +4271,9 @@
                       {
                         "from": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
                         "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-                        "source": "SolidlyV3",
-                        "proportionBps": "10000"
+                        "source": "Uniswap_V3",
+                        "proportionBps": "10000",
+                        "poolFeePpm": 100
                       }
                     ],
                     "tokens": [
@@ -4880,7 +4883,7 @@
                                       "poolFeePpm": {
                                         "type": "integer",
                                         "nullable": true,
-                                        "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                        "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                       }
                                     },
                                     "required": [
@@ -5474,7 +5477,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -5548,7 +5551,7 @@
                                           "poolFeePpm": {
                                             "type": "integer",
                                             "nullable": true,
-                                            "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                            "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                           }
                                         },
                                         "required": [
@@ -5969,8 +5972,9 @@
                       {
                         "from": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
                         "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-                        "source": "SolidlyV3",
-                        "proportionBps": "10000"
+                        "source": "Uniswap_V3",
+                        "proportionBps": "10000",
+                        "poolFeePpm": 100
                       }
                     ],
                     "tokens": [
@@ -6605,7 +6609,7 @@
                                   "poolFeePpm": {
                                     "type": "integer",
                                     "nullable": true,
-                                    "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                    "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                   }
                                 },
                                 "required": [
@@ -7479,7 +7483,7 @@
                                   "poolFeePpm": {
                                     "type": "integer",
                                     "nullable": true,
-                                    "description": "The pool's fee from its pool key in parts per million (10000 = 1%), or `null` when it is not known. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
+                                    "description": "The pool's fixed fee from its pool key in parts per million (10000 = 1%). `null` means the fee is not known, not that it is zero. Fee-on-transfer token taxes and dynamic hook fees are not included. `buyAmount` already accounts for this fee, so do not deduct it again. Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top. Only returned to enabled integrators"
                                   }
                                 },
                                 "required": [
