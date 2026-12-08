@@ -7,20 +7,22 @@ The Swap API returns the fee each liquidity pool charges on every leg of a route
 
 This unlocks use cases like:
 
+- Showing users the full expected cost of a swap: price impact **plus** pool fees
+- Warning users, or refusing the trade, when a route goes through a high-fee pool
 - Showing users a fee breakdown for each hop in the route
 - Comparing the pool fees on routes across pairs and chains
 - Analytics and reporting on what users pay in liquidity fees
 
 <Info>
   `poolFeePpm` is returned on **price** and **quote** responses from the Swap
-  API.
+  API, for both AllowanceHolder and Permit2.
 </Info>
 
 ---
 
 ## How it works
 
-Each entry in `route.fills` describes one leg of the route. When 0x can read the fee for the pool used on that leg, the fill includes `poolFeePpm`:
+Each entry in `route.fills` describes one leg of the route, and each one has a `poolFeePpm` field. It holds the fee when 0x can read it from the pool key, and `null` otherwise:
 
 ```json
 "route": {
@@ -53,16 +55,30 @@ To convert: `percent = poolFeePpm / 10000` and `bps = poolFeePpm / 100`.
 
 ## What `poolFeePpm` covers
 
-`poolFeePpm` is the **fixed** fee set in the pool's key. It does not include:
+`poolFeePpm` is the **fixed** fee set in the pool's key. It is returned for these sources:
+
+| Source                         | `poolFeePpm`          |
+| ------------------------------ | --------------------- |
+| Uniswap v3                     | Returned              |
+| Uniswap v4 (pools without hooks) | Returned            |
+| PancakeSwap v3                 | Returned              |
+| PancakeSwap Infinity (pools without hooks) | Returned  |
+| SushiSwap v3                   | Returned              |
+| Uniswap v4 / PancakeSwap Infinity **hooked** pools | `null` |
+| All other sources (including RFQ) | `null`             |
+
+Hooked pools return `null` because a hook can set or change the fee on each swap, so there is no fixed fee to report.
+
+`poolFeePpm` does not include:
 
 - **Fee-on-transfer token taxes.** See [Buy/Sell Tax Support](/evm/0x-swap-api/additional-topics/buy-sell-tax-support) for those.
-- **Dynamic hook fees.** Some Uniswap v4 and PancakeSwap Infinity pools use hooks that set the fee per swap. Those fees are not in `poolFeePpm`.
+- **Dynamic hook fees.** Legs through hooked pools return `null` instead.
 - **Protocol fees.** Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top of the pool fee.
 - **0x or integrator fees.** Those are returned in the `fees` object. See [Monetize Your App](/evm/0x-swap-api/guides/monetize-your-app-using-swap).
 
 ### `null` means unknown, not zero
 
-When 0x cannot determine a pool's fee, `poolFeePpm` is `null`. A `null` value means **the fee is unknown**. It does **not** mean the pool is free.
+When 0x cannot determine a pool's fee, `poolFeePpm` is `null`. This is the case for hooked pools and for every source not listed above. A `null` value means **the fee is unknown**. It does **not** mean the pool is free.
 
 Do not treat `null` as `0` in user-facing displays. Show it as unknown (for example "—" or "n/a").
 
@@ -70,12 +86,33 @@ Do not treat `null` as `0` in user-facing displays. Show it as unknown (for exam
 
 `buyAmount` already reflects the pool fees captured in the quote. Pool fees are informational: deducting `poolFeePpm` from `buyAmount` again double-counts the fee.
 
-{/* REVIEW: confirm with Ahmed how buyAmount treats dynamic hook fees (does the simulated quote already reflect them?) and add a sentence here. */}
+{/* REVIEW (confirm with Ahmed before merge):
+  1. Static fees: the 0x-labs#14177 field description says buyAmount already accounts for poolFeePpm. But in the Pump thread (Nov 18) a 15% fee on a hookless pool was "not baked in to the quote" and a user received far less than expected. Was that a buyAmount gap, or only Pump's own loss estimate (price impact only)?
+  2. Hooked pools: can a hook fee make the delivered amount fall short of buyAmount? Ahmed's Dec 3 all-hands talk implies slippage (minBuyAmount) is the protection, e.g. a 40% hook fee with 2% slippage reverts.
+*/}
 
 <Warning>
-  `poolFeePpm` is for display and analytics only. Use `buyAmount` and
-  `minBuyAmount` for what the user will receive.
+  `poolFeePpm` is for display and risk checks only. Use `buyAmount` and
+  `minBuyAmount` for what the user will receive. For legs where
+  `poolFeePpm` is `null`, set a slippage tolerance you are comfortable with:
+  `minBuyAmount` is what protects the user if a pool charges an unexpected fee.
 </Warning>
+
+### Watch for high-fee pools
+
+Some long-tail tokens, such as new launchpad or meme tokens, trade in pools with very high fees, sometimes 15% to 50%. Price impact alone does not show this cost. Check `poolFeePpm` on each leg and warn users, or block the trade, above a threshold you choose:
+
+```typescript
+const HIGH_FEE_PPM = 10_000; // 1%
+
+const highFeeLegs = quote.route.fills.filter(
+  (fill) => fill.poolFeePpm != null && fill.poolFeePpm >= HIGH_FEE_PPM,
+);
+
+if (highFeeLegs.length > 0) {
+  // Show a warning before the user signs
+}
+```
 
 ---
 
@@ -211,6 +248,21 @@ function estimateRouteFee(fills: Fill[]) {
 }
 ```
 
+### Example: a multi-hop route on BNB Chain
+
+This route sells BNB through four sequential legs. The last leg is a hooked PancakeSwap Infinity pool, so its fee is `null`:
+
+```json
+"fills": [
+  { "source": "PancakeSwap_V3",          "proportionBps": "10000", "poolFeePpm": 100 },
+  { "source": "PancakeSwap_Infinity_CL", "proportionBps": "10000", "poolFeePpm": 15 },
+  { "source": "PancakeSwap_V3",          "proportionBps": "10000", "poolFeePpm": 2500 },
+  { "source": "PancakeSwap_Infinity_CL", "proportionBps": "10000", "poolFeePpm": null }
+]
+```
+
+The known legs are 0.01%, 0.0015% and 0.25%. Compounded, that is about 0.26%. Because one leg is `null`, the route costs **at least 0.26%** in pool fees.
+
 ### Handling `null` legs
 
 If any leg has `poolFeePpm: null`, the combined number only counts the legs with a known fee. The route costs **at least** that much. Label it that way in your UI, for example "≥ 0.06%" or "at least 0.06% (some pool fees unknown)".
@@ -227,13 +279,13 @@ If any leg has `poolFeePpm: null`, the combined number only counts the legs with
 
 <AccordionGroup>
   <Accordion title="Why is poolFeePpm null for some fills?">
-    0x returns `poolFeePpm` only for pools where it can read the fee from the pool key. For other sources (for example RFQ or some AMMs), the fee is not known and the value is `null`. It does not mean the fill is free.
+    0x returns `poolFeePpm` only for Uniswap v3, Uniswap v4 and PancakeSwap Infinity pools without hooks, PancakeSwap v3 and SushiSwap v3. Hooked pools and all other sources, including RFQ, return `null`. It does not mean the fill is free.
   </Accordion>
   <Accordion title="Should I subtract poolFeePpm from buyAmount?">
     No. `buyAmount` already reflects the pool fees in the quote. Subtracting them again double-counts the fee.
   </Accordion>
   <Accordion title="Does poolFeePpm include token taxes or hook fees?">
-    No. It covers the pool's fixed fee only. Fee-on-transfer taxes, dynamic hook fees and protocol fees are not included.
+    No. It covers the pool's fixed fee only. Fee-on-transfer taxes and protocol fees are not included, and legs through hooked pools return `null`.
   </Accordion>
   <Accordion title="Does 0x return a total fee for the whole route?">
     Not today. See [Estimating a route-level fee](#estimating-a-route-level-fee) to combine the legs yourself.
@@ -246,6 +298,7 @@ If any leg has `poolFeePpm: null`, the combined number only counts the legs with
 
 - **Per leg, in parts per million.** `10000` = 1%. Divide by `10000` for percent.
 - **`null` means unknown.** Never display it as zero.
-- **Fixed pool fees only.** No fee-on-transfer taxes, dynamic hook fees or protocol fees.
+- **Fixed pool fees only.** Hooked pools and unsupported sources return `null`. No fee-on-transfer taxes or protocol fees.
+- **Use it to catch high-fee pools.** Price impact alone does not show pool fees.
 - **Do not deduct from `buyAmount`.** It already reflects pool fees.
 - **Existing integrations are unaffected.** The field is additive.
