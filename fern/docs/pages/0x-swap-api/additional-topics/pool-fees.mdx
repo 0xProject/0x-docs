@@ -1,0 +1,251 @@
+---
+title: "Pool Fees (poolFeePpm)"
+description: "Read the liquidity pool fee charged on each leg of a Swap API route using the poolFeePpm field."
+---
+
+The Swap API returns the fee each liquidity pool charges on every leg of a route. Each fill in `route.fills` includes a `poolFeePpm` field: the pool's fixed fee in parts per million.
+
+This unlocks use cases like:
+
+- Showing users a fee breakdown for each hop in the route
+- Comparing the pool fees on routes across pairs and chains
+- Analytics and reporting on what users pay in liquidity fees
+
+<Info>
+  `poolFeePpm` is returned on **price** and **quote** responses from the Swap
+  API. It is an additive field: existing integrations need no changes.
+</Info>
+
+---
+
+## How it works
+
+Each entry in `route.fills` describes one leg of the route. When 0x can read the fee for the pool used on that leg, the fill includes `poolFeePpm`:
+
+```json
+"route": {
+  "fills": [
+    {
+      "from": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "source": "Uniswap_V3",
+      "proportionBps": "10000",
+      "poolFeePpm": 100
+    }
+  ]
+}
+```
+
+### Reading the value
+
+`poolFeePpm` is measured in parts per million (ppm). 1,000,000 ppm = 100%.
+
+| `poolFeePpm` | Percent | Basis points |
+| ------------ | ------- | ------------ |
+| `100`        | 0.01%   | 1 bps        |
+| `500`        | 0.05%   | 5 bps        |
+| `3000`       | 0.3%    | 30 bps       |
+| `10000`      | 1%      | 100 bps      |
+
+To convert: `percent = poolFeePpm / 10000` and `bps = poolFeePpm / 100`.
+
+---
+
+## What `poolFeePpm` covers
+
+`poolFeePpm` is the **fixed** fee set in the pool's key. It does not include:
+
+- **Fee-on-transfer token taxes.** See [Buy/Sell Tax Support](/evm/0x-swap-api/additional-topics/buy-sell-tax-support) for those.
+- **Dynamic hook fees.** Some Uniswap v4 and PancakeSwap Infinity pools use hooks that set the fee per swap. Those fees are not in `poolFeePpm`.
+- **Protocol fees.** Uniswap v4 and PancakeSwap Infinity pools may charge a small protocol fee on top of the pool fee.
+- **0x or integrator fees.** Those are returned in the `fees` object. See [Monetize Your App](/evm/0x-swap-api/guides/monetize-your-app-using-swap).
+
+### `null` means unknown, not zero
+
+When 0x cannot determine a pool's fee, `poolFeePpm` is `null`. A `null` value means **the fee is unknown**. It does **not** mean the pool is free.
+
+Do not treat `null` as `0` in user-facing displays. Show it as unknown (for example "—" or "n/a").
+
+### Do not deduct pool fees from `buyAmount`
+
+`buyAmount` already reflects the pool fees captured in the quote. Pool fees are informational: deducting `poolFeePpm` from `buyAmount` again double-counts the fee.
+
+{/* REVIEW: confirm with Ahmed how buyAmount treats dynamic hook fees (does the simulated quote already reflect them?) and add a sentence here. */}
+
+<Warning>
+  `poolFeePpm` is for display and analytics only. Use `buyAmount` and
+  `minBuyAmount` for what the user will receive.
+</Warning>
+
+---
+
+## Example
+
+<Tabs>
+  <Tab title="TypeScript">
+
+```typescript
+const params = new URLSearchParams({
+  chainId: "1",
+  sellToken: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", // USDC
+  buyToken: "0xdac17f958d2ee523a2206206994597c13d831ec7", // USDT
+  sellAmount: "100000000", // 100 USDC
+  taker: "0xYourTakerAddress",
+});
+
+const response = await fetch(
+  `https://api.0x.org/swap/allowance-holder/price?${params}`,
+  {
+    headers: {
+      "0x-api-key": process.env.ZEROX_API_KEY!,
+      "0x-version": "v2",
+    },
+  },
+);
+
+const price = await response.json();
+
+for (const fill of price.route.fills) {
+  const fee =
+    fill.poolFeePpm == null
+      ? "unknown"
+      : `${fill.poolFeePpm / 10_000}%`;
+  console.log(`${fill.source}: ${fee}`);
+}
+```
+
+  </Tab>
+  <Tab title="Python">
+
+```python
+import os
+import requests
+
+params = {
+    "chainId": "1",
+    "sellToken": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",  # USDC
+    "buyToken": "0xdac17f958d2ee523a2206206994597c13d831ec7",   # USDT
+    "sellAmount": "100000000",  # 100 USDC
+    "taker": "0xYourTakerAddress",
+}
+
+response = requests.get(
+    "https://api.0x.org/swap/allowance-holder/price",
+    headers={
+        "0x-api-key": os.environ["ZEROX_API_KEY"],
+        "0x-version": "v2",
+    },
+    params=params,
+)
+
+price = response.json()
+
+for fill in price["route"]["fills"]:
+    ppm = fill.get("poolFeePpm")
+    fee = "unknown" if ppm is None else f"{ppm / 10_000}%"
+    print(f"{fill['source']}: {fee}")
+```
+
+  </Tab>
+  <Tab title="cURL">
+
+```bash
+curl "https://api.0x.org/swap/allowance-holder/price?\
+chainId=1&\
+sellToken=0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48&\
+buyToken=0xdac17f958d2ee523a2206206994597c13d831ec7&\
+sellAmount=100000000&\
+taker=0xYourTakerAddress" \
+  -H "0x-api-key: $ZEROX_API_KEY" \
+  -H "0x-version: v2" \
+  | jq '.route.fills[] | {source, proportionBps, poolFeePpm}'
+```
+
+  </Tab>
+</Tabs>
+
+---
+
+## Estimating a route-level fee
+
+The API returns fees per leg only. If you want one number for the whole route, you can combine the legs yourself:
+
+1. **Split legs (same hop):** weight each fill's fee by its `proportionBps`.
+2. **Sequential legs (multi-hop):** compound the fee of each hop.
+
+```typescript
+type Fill = {
+  from: string;
+  to: string;
+  proportionBps: string;
+  poolFeePpm?: number | null;
+};
+
+function estimateRouteFee(fills: Fill[]) {
+  // Group fills into hops by their from → to pair
+  const hops = new Map<string, Fill[]>();
+  for (const fill of fills) {
+    const key = `${fill.from}-${fill.to}`;
+    hops.set(key, [...(hops.get(key) ?? []), fill]);
+  }
+
+  let remaining = 1; // share of value left after fees
+  let complete = true;
+
+  for (const hopFills of hops.values()) {
+    let hopFee = 0;
+    for (const fill of hopFills) {
+      if (fill.poolFeePpm == null) {
+        complete = false; // unknown fee: skip it, result becomes a lower bound
+        continue;
+      }
+      hopFee += (Number(fill.proportionBps) / 10_000) * (fill.poolFeePpm / 1_000_000);
+    }
+    remaining *= 1 - hopFee;
+  }
+
+  return {
+    feePercent: (1 - remaining) * 100,
+    isLowerBound: !complete,
+  };
+}
+```
+
+### Handling `null` legs
+
+If any leg has `poolFeePpm: null`, the combined number only counts the legs with a known fee. The route costs **at least** that much. Label it that way in your UI, for example "≥ 0.06%" or "at least 0.06% (some pool fees unknown)".
+
+<Note>
+  This is an estimate for display. It leaves out the fees listed in [What
+  `poolFeePpm` covers](#what-poolfeeppm-covers), and `buyAmount` already
+  includes the pool fees.
+</Note>
+
+---
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Why is poolFeePpm null for some fills?">
+    0x returns `poolFeePpm` only for pools where it can read the fee from the pool key. For other sources (for example RFQ or some AMMs), the fee is not known and the value is `null`. It does not mean the fill is free.
+  </Accordion>
+  <Accordion title="Should I subtract poolFeePpm from buyAmount?">
+    No. `buyAmount` already reflects the pool fees in the quote. Subtracting them again double-counts the fee.
+  </Accordion>
+  <Accordion title="Does poolFeePpm include token taxes or hook fees?">
+    No. It covers the pool's fixed fee only. Fee-on-transfer taxes, dynamic hook fees and protocol fees are not included.
+  </Accordion>
+  <Accordion title="Does 0x return a total fee for the whole route?">
+    Not today. See [Estimating a route-level fee](#estimating-a-route-level-fee) to combine the legs yourself.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Key considerations
+
+- **Per leg, in parts per million.** `10000` = 1%. Divide by `10000` for percent.
+- **`null` means unknown.** Never display it as zero.
+- **Fixed pool fees only.** No fee-on-transfer taxes, dynamic hook fees or protocol fees.
+- **Do not deduct from `buyAmount`.** It already reflects pool fees.
+- **Existing integrations are unaffected.** The field is additive.
