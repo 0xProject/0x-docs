@@ -116,7 +116,9 @@ Which address to check with the [dwell time check](#0x-api-dwell-time) depends o
 
 ## Detect a Pause
 
-A pause for a Settler feature causes the registry's `ownerOf()` call for that feature to revert. Use the registry to check pause status. Quote success, the presence or absence of transaction fields, and API errors are unreliable pause signals.
+To check whether Settler is paused, call `ownerOf(featureId)` on the registry at `0x00000000000004533Fe15556B1E086BB1A72cEae` (feature ID `2` for Swap API). If the call reverts, Settler is paused for that feature and you should not interact with it. The [Solidity example](#0x-api-dwell-time) and [TypeScript example](#typescript-example) both fail validation when Settler is paused, so you don't need a separate check if you use them.
+
+The Swap API response doesn't indicate whether Settler is paused. Always check the registry.
 
 <Warning>
   If validation fails, stop before signing or submitting the swap. An RPC failure or malformed response also blocks validation. Call `prev()` only after a successful `ownerOf()` call that returned a valid address.
