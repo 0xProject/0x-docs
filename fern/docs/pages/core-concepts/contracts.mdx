@@ -38,7 +38,7 @@ Swap API v2 identifies the **ERC-20 approval target** and the **transaction entr
 #### 2. Entry Point Contract
 
 - **Purpose:** Receives the quote's `transaction.data` to execute the swap.
-- **Which contract:** 0x Settler (`/swap/permit2`) or AllowanceHolder (`/swap/allowance-holder`), depending on the approval method.
+- **Which contract:** AllowanceHolder (`/swap/allowance-holder`) or 0x Settler (`/swap/permit2`), depending on the approval method.
 - **How to find it:** Returned in `transaction.to`.
 
 <Tip>
