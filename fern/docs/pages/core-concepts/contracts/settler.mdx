@@ -109,16 +109,10 @@ The **Latest** and **Previous** views on [contracts.0x.org](https://contracts.0x
 
 ## Validate the Settler Address
 
-Before signing or submitting, validate the Settler address for the request on the swap chain. Use feature ID `2` for Swap API.
+Which address to check with the [dwell time check](#0x-api-dwell-time) depends on the endpoint. Use feature ID `2` for Swap API.
 
 - **Permit2 flow:** validate `transaction.to`.
 - **AllowanceHolder flow:** `transaction.to` is AllowanceHolder. Validate the `target` argument of the `AllowanceHolder.exec` call in `transaction.data`. See the [TypeScript example](#typescript-example).
-
-1. Call `ownerOf(uint256)` with the feature ID. Stop if the call fails, reverts, or returns an invalid address, including the zero address.
-2. If the returned address matches the quoted Settler, accept it.
-3. If `ownerOf()` returned a valid address that differs from the quoted Settler, call `prev(uint128)` with the **same feature ID**. Accept only if this call returns a valid address that matches the quoted Settler. Reject a failed call, invalid address, or mismatch.
-
-Validate once per quote. You don't need to repeat the check within the same request.
 
 ## Detect a Pause
 
