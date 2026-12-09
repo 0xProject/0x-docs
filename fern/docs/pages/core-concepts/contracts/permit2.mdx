@@ -1,0 +1,62 @@
+---
+title: Permit2
+description: Permit2 is the ERC-20 approval target for the Swap API Permit2 flow. Advanced use only.
+---
+
+[Permit2](https://github.com/dragonfly-xyz/useful-solidity-patterns/tree/main/patterns/permit2) was developed by Uniswap, based on work from 0x alumnus [Lawrence Forman](https://github.com/merklejerk). It provides a secure and efficient way to manage token approvals across multiple smart contracts. Permit2 is immutable, thoroughly audited, trusted by protocols like Uniswap, and backed by a [$3M bug bounty](https://uniswap.org/bug-bounty).
+
+## Key Benefits
+
+Permit2 offers flexible approvals with features like time-limited and granular allowances. It can be powerful, but it introduces risks that new integrators must be careful with.
+
+⚠️ Permit2 is for advanced integrators only.
+
+## Endpoints
+
+- [/swap/permit2/price](/api-reference/evm-ap-is/swap/permit-2-getprice)
+- [/swap/permit2/quote](/api-reference/evm-ap-is/swap/permit-2-getquote)
+
+## Who Should Use Permit2?
+
+Consider Permit2 if:
+
+- Your app needs time-limited or granular approvals not supported by AllowanceHolder.
+- Your users already have infinite allowances set on Permit2 via another app — no reset is needed.
+
+**Note:** Each trade requires **two user signatures** — one for limited approval and one for the trade itself. This is more complex to integrate but allows for features like time-limited approvals.
+
+## How Permit2 Works
+
+Permit2 is made up of two modules:
+
+- **AllowanceTransfer** → Manages token approvals with limits on time and value, reducing user friction.
+- **SignatureTransfer** → Provides single-use approvals that virtually eliminate allowance risk.
+
+When using Swap API with Permit2:
+
+- The **Permit2 contract** is the **ERC-20 approval target**.
+- The **0x Settler contract** is the **entry point** in `transaction.to` and the spender in the signed Permit2 authorization. The token's ERC-20 approval goes to Permit2.
+
+If the taker hasn’t granted an allowance, the Permit2 contract address will be returned in `issues.allowance.spender`. For example:
+
+```json
+"issues": {
+    "allowance": {
+        "actual": "0",
+        "spender": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+    },
+}
+```
+
+For more details, see this [Permit2 explanation](https://github.com/dragonfly-xyz/useful-solidity-patterns/tree/main/patterns/permit2).
+
+## Permit2 Address
+
+Permit2 is deployed to `0x000000000022D473030F116dDEE9F6B43aC78BA3` across all chains. You can hardcode this address in your integration.
+
+<Tip>
+  Learn more in our [Permit2 integration
+  guide](/evm/0x-swap-api/guides/permit2/swap-tokens-with-0x-swap-api-permit2)
+  and the [Permit2 example
+  code](https://github.com/0xProject/0x-examples/tree/main?tab=readme-ov-file#v2-latest).
+</Tip>

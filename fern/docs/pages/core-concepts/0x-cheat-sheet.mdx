@@ -658,7 +658,7 @@ This section provides an overview of the three main contracts developers need to
 
 <Warning>
 
-- NEVER set an allowance on the [Settler contract](/docs/core-concepts/contracts#0x-settler-contract). Doing so may result in unintended consequences, including potential loss of tokens or exposure to security risks. The Settler contract does not support or require token allowances for its operation. Setting an allowance on the Settler contract will lead to misuse by other parties.
+- NEVER set an allowance on the [Settler contract](/docs/core-concepts/contracts/settler). Doing so may result in unintended consequences, including potential loss of tokens or exposure to security risks. The Settler contract does not support or require token allowances for its operation. Setting an allowance on the Settler contract will lead to misuse by other parties.
 
 - ONLY set allowances on [AllowanceHolder](/docs/core-concepts/0x-cheat-sheet#allowanceholder-recommended) or [Permit2](/docs/core-concepts/0x-cheat-sheet#permit2-advanced-use-only) contracts, as indicated by the API responses.
 
@@ -677,7 +677,7 @@ Key Points:
 - When using `/swap/permit2`, Settler is the entry point contract (where you send `data`).
 - Its address changes dynamically per deployment. The correct contract address is always returned in `transaction.to` by the API.
 
-Further reading: [0x Settler](/docs/core-concepts/contracts#0x-settler-contracts)
+Further reading: [0x Settler](/docs/core-concepts/contracts/settler)
 
 ### AllowanceHolder (Recommended)
 
@@ -709,7 +709,7 @@ Key Points:
   - `0x0000000000001fF3684f28c67538d4D072C22734` — **Cancun hardfork chains** (Ethereum Mainnet, Arbitrum, Avalanche, Base, Berachain, BSC, Ink, Linea, Monad, Optimism, Plasma, Polygon, Scroll, Sonic, Unichain, World Chain)
   - `0x0000000000005E88410CcDFaDe4a5EfaE4b49562` — **Shanghai hardfork chains** (Mantle)
 
-Further Reading: [AllowanceHolder Contract](/docs/core-concepts/contracts#allowanceholder-contract)
+Further Reading: [AllowanceHolder Contract](/docs/core-concepts/contracts/allowanceholder)
 
 ### Permit2 (Advanced Use Only)
 
@@ -717,7 +717,7 @@ Permit2, developed by Uniswap, enables flexible approvals with features like tim
 
 **⚠️ Permit2 is for advanced integrators only.**
 
-If you use Permit2, ONLY set allowances on [Permit2](/docs/core-concepts/0x-cheat-sheet#permit2-advanced-use-only). NEVER set an allowance on the [Settler contract](/docs/core-concepts/contracts#0x-settler-contract). Setting an allowance on Settler WILL result in loss of funds.
+If you use Permit2, ONLY set allowances on [Permit2](/docs/core-concepts/0x-cheat-sheet#permit2-advanced-use-only). NEVER set an allowance on the [Settler contract](/docs/core-concepts/contracts/settler). Setting an allowance on Settler WILL result in loss of funds.
 
 When to use Permit2:
 

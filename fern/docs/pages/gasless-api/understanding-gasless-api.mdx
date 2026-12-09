@@ -49,10 +49,10 @@ Gasless API provides a gasless experience at two points of the trade experience 
 
 When using the [Standard Approval Flow](/evm/0x-swap-api/additional-topics/how-to-set-your-token-allowances) (aka Gasless Approvals are not supported)
 
-- **Never** set an allowance on the [Settler contract](/docs/core-concepts/contracts#0x-settler-contract).  
+- **Never** set an allowance on the [Settler contract](/docs/core-concepts/contracts/settler).  
   This can result in loss of tokens or security risks. The Settler contract does **not** require or support token allowances, and doing so may allow misuse by other parties.
 
-- **Only** set allowances on [AllowanceHolder](/docs/core-concepts/contracts#allowanceholder-recommended) or [Permit2](/docs/core-concepts/contracts#permit2-advanced-use-only), as specified in API responses.
+- **Only** set allowances on [AllowanceHolder](/docs/core-concepts/contracts/allowanceholder) or [Permit2](/docs/core-concepts/contracts/permit2), as specified in API responses.
 
 - Always use the allowance target provided in `issues.allowance.spender`.
 
@@ -78,7 +78,7 @@ In the case of the 0x Settler, this signed message is what enables **meta-transa
 When using the Standard Approval Flow (aka Gasless Approvals are not supported)
 
 - **Never** set an allowance directly on the Settler contract.
-- **Only** set allowances on [AllowanceHolder](/docs/core-concepts/contracts#allowanceholder-recommended) or [Permit2](/docs/core-concepts/contracts#permit2-advanced-use-only), as specified in API responses.
+- **Only** set allowances on [AllowanceHolder](/docs/core-concepts/contracts/allowanceholder) or [Permit2](/docs/core-concepts/contracts/permit2), as specified in API responses.
 - Always use the allowance target returned in `issues.allowance.spender`.
 
 </Warning>
@@ -87,7 +87,7 @@ When using the Standard Approval Flow (aka Gasless Approvals are not supported)
 
 ### Token Allowances
 
-A [token allowances](https://help.matcha.xyz/en/articles/8928084-what-are-token-allowances/) is needed for a third-party to move your funds. For our case, we need to approve the [Permit2](/docs/core-concepts/contracts#permit2-advanced-use-only) to trade our ERC-20 tokens. This requires writing to the ERC-20 contract and approving an allowance for Permit2 to move a specified amount of tokens on our behalf.
+A [token allowances](https://help.matcha.xyz/en/articles/8928084-what-are-token-allowances/) is needed for a third-party to move your funds. For our case, we need to approve the [Permit2](/docs/core-concepts/contracts/permit2) to trade our ERC-20 tokens. This requires writing to the ERC-20 contract and approving an allowance for Permit2 to move a specified amount of tokens on our behalf.
 
 For tokens that do not support gasless approvals, such as native tokens, you need to set the token allowance via the steps listed [here](/evm/0x-swap-api/additional-topics/handling-native-tokens).
 
