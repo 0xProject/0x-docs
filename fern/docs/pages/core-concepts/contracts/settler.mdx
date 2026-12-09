@@ -124,6 +124,12 @@ The Swap API response doesn't indicate whether Settler is paused. Always check t
   If validation fails, stop before signing or submitting the swap. An RPC failure or malformed response also blocks validation. Call `prev()` only after a successful `ownerOf()` call that returned a valid address.
 </Warning>
 
+## How Often to Validate
+
+How often you validate is up to you. Validating every quote adds an RPC call to each swap request, which adds latency. Settler addresses change only when 0x deploys a new instance, so you can cache addresses that passed validation and validate again only when a quote targets an address you haven't validated.
+
+A cached result doesn't reflect a pause that happens after you validated. If you cache, re-validate on an interval that fits your risk tolerance, and remove any address that fails.
+
 ## TypeScript Example
 
 This [viem](https://viem.sh/) example adapts the registry lookup from the [Settler README](https://github.com/0xProject/0x-settler/blob/master/README.md#examples). Pass an RPC URL for the quote's chain, the request's `chainId`, and the quote's `transaction`. It works for both `/swap/permit2/quote` and `/swap/allowance-holder/quote`, and throws when validation fails. Both registry reads use the same block.
