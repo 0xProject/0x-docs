@@ -126,7 +126,7 @@ The Swap API response doesn't indicate whether Settler is paused. Always check t
 
 ## How Often to Validate
 
-How often you validate is up to you. Validating every quote adds an RPC call to each swap request, which adds latency. Settler addresses change only when 0x deploys a new instance, so you can cache addresses that passed validation and validate again only when a quote targets an address you haven't validated.
+You don't need to validate every quote. Each validation adds an RPC call to the swap request, which adds latency. Settler addresses change only when 0x deploys a new instance, so you can cache addresses that passed validation and validate again only when a quote targets an address you haven't validated.
 
 A cached result doesn't reflect a pause that happens after you validated. If you cache, re-validate on an interval that fits your risk tolerance, and remove any address that fails.
 
