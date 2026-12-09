@@ -44,9 +44,22 @@ Use it to:
 - **Returned for static-fee pools only:** Uniswap v3, PancakeSwap v3, SushiSwap v3, and Uniswap v4 and PancakeSwap Infinity pools without hooks.
 - **`null` for everything else**, including hooked pools and RFQ. `null` means the fee is unknown, not zero. Never display it as `0`.
 - **Not included:** fee-on-transfer token taxes, dynamic hook fees, and the small protocol fee Uniswap v4 and PancakeSwap Infinity pools may charge on top.
-- **Do not deduct it from `buyAmount`.** `buyAmount` already accounts for pool fees.
+- **Do not deduct `poolFeePpm` from `buyAmount`.** `buyAmount` already accounts for pool fees.
+- **`buyAmount` already includes hook fees.** See [Hook fees and minBuyAmount](#hook-fees-and-minbuyamount).
 
-{/* REVIEW (confirm with Ahmed before merge): for hooked pools, can a hook fee make the delivered amount fall short of buyAmount? Ahmed's Dec 3 all-hands talk implies slippage (minBuyAmount) is the protection, e.g. a 40% hook fee with 2% slippage reverts. */}
+---
+
+## Hook fees and minBuyAmount
+
+0x simulates the full swap, including any hooks, so hook fees are already reflected in the quote. Two fields tell you what the user will receive:
+
+| Field          | Meaning                                                                       | Use it for                                                      |
+| -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `buyAmount`    | The expected amount, based on simulating the swap at quote time               | The main amount you show users                                  |
+| `minBuyAmount` | The guaranteed minimum. If the output falls below it, the trade fails onchain | "Minimum received" and any logic that needs a guaranteed amount |
+
+- **If a hook raises its fee after the quote**, the user may receive less than `buyAmount`, but never less than `minBuyAmount`. If the output falls below `minBuyAmount`, the trade fails onchain. For example, with 2% slippage, a 40% hook fee added after the quote fails the trade.
+- **Edge case:** if `issues.simulationIncomplete` is `true`, 0x couldn't simulate the swap, so `buyAmount` might not include a hook fee even if the fee never changes. In that case, treat `minBuyAmount` as the reliable amount, for example by showing it more prominently or warning the user.
 
 ---
 
@@ -201,7 +214,7 @@ If any leg has `poolFeePpm: null`, the combined number only counts the legs with
     No. `buyAmount` already reflects the pool fees in the quote. Subtracting them again double-counts the fee.
   </Accordion>
   <Accordion title="Does poolFeePpm include token taxes or hook fees?">
-    No. It covers the pool's fixed fee only. Fee-on-transfer taxes and protocol fees are not included in this parameter, and legs through hooked pools return `null`.
+    No. It covers the pool's fixed fee only. Fee-on-transfer taxes and protocol fees are not included in this parameter, and legs through hooked pools return `null`. Hook fees at quote time are still reflected in `buyAmount`.
   </Accordion>
   <Accordion title="How do I calculate the total fee for the whole route?">
     See [Estimate a route-level fee](#estimate-a-route-level-fee) to combine the legs yourself.
