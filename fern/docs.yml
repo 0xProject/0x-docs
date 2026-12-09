@@ -226,6 +226,9 @@ navigation:
               - page: Exact Buy
                 slug: exact-buy
                 path: docs/pages/0x-swap-api/additional-topics/exact-buy.mdx
+              - page: Pool Fees
+                slug: pool-fees
+                path: docs/pages/0x-swap-api/additional-topics/pool-fees.mdx
               - page: About the RFQ System
                 slug: about-the-rfq-system
                 path: docs/pages/0x-swap-api/additional-topics/about-the-rfq-system.mdx
