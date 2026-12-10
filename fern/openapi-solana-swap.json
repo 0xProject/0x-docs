@@ -3,7 +3,7 @@
   "info": {
     "title": "Solana API",
     "description": "API for generating Solana swap instructions across aggregated DEX liquidity.",
-    "version": "0.3.53"
+    "version": "0.3.56"
   },
   "servers": [
     {
@@ -474,6 +474,29 @@
           }
         }
       },
+      "SwapInstructionsRoutePlanAlternative": {
+        "type": "object",
+        "description": "A pool that may execute a route plan step in place of the step's own pool.",
+        "required": [
+          "dex_address",
+          "dex_label",
+          "dex_program_id"
+        ],
+        "properties": {
+          "dex_address": {
+            "type": "string",
+            "description": "The base-58 encoded address of the DEX."
+          },
+          "dex_label": {
+            "type": "string",
+            "description": "The label for the DEX. Matches labels returned by the `enabled-sources` endpoint."
+          },
+          "dex_program_id": {
+            "type": "string",
+            "description": "The base-58 encoded program ID address of the DEX."
+          }
+        }
+      },
       "SwapInstructionsRoutePlanStep": {
         "type": "object",
         "description": "One swap leg in the swap route plan.",
@@ -488,6 +511,13 @@
           "ppb"
         ],
         "properties": {
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SwapInstructionsRoutePlanAlternative"
+            },
+            "description": "Pools on the same market that the Settler quotes against this step's pool when the swap\nruns; the one quoting the most executes the step. Absent when the step has none."
+          },
           "amount_in": {
             "type": "string",
             "description": "The amount of the input token to swap, in its base units."
