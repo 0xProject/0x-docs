@@ -28,6 +28,9 @@ tags: []
 
 - **Elysium bridging in Cross-Chain API**: Elysium is quotable as both origin and destination over Relay, and as a destination for HYPE deposits from HyperEVM over the canonical Arbitrum bridge.
 - **More Bitcoin address types for selling BTC in Cross-Chain API**: Bitcoin-origin quotes now accept legacy (P2PKH), wrapped SegWit (P2SH-P2WPKH), and Taproot key-path addresses as `originAddress`. Wrapped SegWit origins must also pass `bitcoinOriginPublicKey`. [See the Bitcoin guide](https://docs.0x.org/cross-chain/cross-chain-api/guides/cross-chain-swaps-with-bitcoin).
+- **xBridge in Cross-Chain API**: Added `xbridge` as a bridge provider on Ethereum, Arbitrum, BSC, HyperEVM, Ink, Monad, and Optimism, with Mantle as a destination only. [See supported chains](https://docs.0x.org/docs/introduction/supported-chains).
+- **Integrator fees on Bitcoin-origin quotes in Cross-Chain API**: `feeBps` and `feePpm` now apply to Bitcoin-origin quotes, with a Bitcoin `feeRecipient`. A fee below its recipient's dust limit is waived and left out of the returned fees.
+- **`poolFeePpm` in Swap API**: Each entry in `route.fills` now carries the pool's fixed fee in parts per million, or `null` when it is not known. `buyAmount` already accounts for this fee. [See pool fees](https://docs.0x.org/evm/0x-swap-api/additional-topics/pool-fees).
 - **Authorization errors name the missing issuer opt-in in Cross-Chain API**: `SELL_TOKEN_NOT_AUTHORIZED_FOR_TRADE` and `BUY_TOKEN_NOT_AUTHORIZED_FOR_TRADE` now carry `data.authorization` with the token's `issuer` and a `reason` of `ISSUER_OPT_IN_REQUIRED` when your team has not opted in to that issuer.
 
 #### Bug Fixes
