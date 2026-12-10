@@ -480,14 +480,9 @@
         "required": [
           "dex_address",
           "dex_label",
-          "dex_program_id",
-          "amount_out"
+          "dex_program_id"
         ],
         "properties": {
-          "amount_out": {
-            "type": "string",
-            "description": "The pool's estimated output for the step's input, in its base units."
-          },
           "dex_address": {
             "type": "string",
             "description": "The base-58 encoded address of the DEX."
