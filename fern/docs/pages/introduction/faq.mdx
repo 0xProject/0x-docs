@@ -165,11 +165,11 @@ http://localhost:3000 has been blocked by CORS policy: Request header field 0x-v
   reasons, and a small number of token types that are incompatible with the 0x
   settlement contracts:
 
-  - **Balancer V3 pool tokens (BPTs)** — Selling a BPT is effectively redeeming
-    an LP position, which 0x API does not support — it routes trades between
-    tokens rather than entering or exiting liquidity pools. To exit a Balancer
-    V3 position, withdraw through Balancer first, then swap the underlying
-    tokens through 0x.
+  - **Balancer V3 pool tokens (BPTs)** — 0x API blocks sales of pool tokens from
+    Balancer V3 and its forks Frontier (Ethereum, Base, and Monad) and Bush
+    (Robinhood Chain). To exit a liquidity pool position, withdraw through the
+    protocol that issued the pool token, then swap the underlying tokens through
+    0x.
   - **ERC777 tokens** — Tokens implementing the ERC777 standard (including close
     variants such as $AMP) are not supported for sale via 0x API. ERC777 transfer
     hooks are incompatible with how 0x settles trades.
