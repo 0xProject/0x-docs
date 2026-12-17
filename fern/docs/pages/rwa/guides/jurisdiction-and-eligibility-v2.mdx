@@ -18,6 +18,44 @@ Before offering a real-world asset (RWA), determine where and to whom you can of
 
 Each section reflects the issuer's published source on the date shown. Issuers can change their rules at any time. Always check the linked source before relying on a list in production.
 
+### bStocks
+
+**Issuer:** BTech Holdings
+
+Last reviewed December 17, 2026. Source updated December 1, 2026.
+
+BTech doesn't publish a fixed country list. bStocks are offered only in Abu Dhabi Global Market (ADGM), with secondary access limited to supported jurisdictions. U.S. persons are excluded.
+
+**Use the eligibility endpoint.** Binance provides a public REST endpoint that returns whether a jurisdiction is eligible for bStocks. Query it rather than keeping your own copy of the list.
+
+{/* TODO: add the endpoint path once confirmed with Binance. */}
+
+Sources: [bStocks integration FAQ](https://www.binance.com/en/support/faq/detail/f0c03cd6509a4085b4cce1636f16be38), [Digital securities documentation](https://www.binance.com/en/about-legal/digital-securities-documentation)
+
+### Coinbase Tokenized Stocks
+
+**Issuer:** Coinbase Onchain SPV
+
+{/* TODO: coinbase.com/tokenize blocked automated reads. Check manually for a country list and add a review date. */}
+
+Availability is limited to eligible users in permitted jurisdictions outside the U.S. Confirm the rules for your market and product with Coinbase before enabling trades.
+
+Sources: [Coinbase Tokenize](https://www.coinbase.com/tokenize), [Base asset disclosures](https://www.base.org/assets)
+
+### Dinari dShares
+
+**Issuer:** Dinari
+
+Last reviewed December 17, 2026. Source updated October 14, 2026.
+
+**Licensing pending.** Canada.
+
+**Sanctions and regulatory restrictions (OFAC and FATF).** Afghanistan, Belarus, Bosnia and Herzegovina, Central African Republic, Croatia, Cuba, Democratic Republic of the Congo, Ethiopia, Guinea-Bissau, Iran, Iraq, Kosovo, Lebanon, Libya, North Macedonia, Mali, Montenegro, Myanmar, Nicaragua, North Korea, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria, Ukraine, Venezuela, Yemen, Zimbabwe.
+
+U.S. customers fall under a separate program whose tokens are restricted from DeFi use.
+
+Sources: [Dinari restrictions](https://docs.dinari.com/docs/restrictions), [U.S. program requirements](https://docs.dinari.com/docs/us)
+
 ### Ondo Stocks
 
 **Issuer:** Ondo Global Markets
@@ -46,6 +84,18 @@ The same restrictions apply to secondary-market acquisitions.
 
 Sources: [Ondo Stocks eligibility](https://docs.ondo.finance/ondo-stocks/eligibility), [Secondary market restrictions](https://docs.ondo.finance/ondo-stocks/secondary-market-restrictions)
 
+### PAX Gold (PAXG)
+
+**Issuer:** Paxos Trust
+
+Last reviewed December 17, 2026. Source modified December 7, 2026.
+
+Paxos doesn't publish a country list. Only verified Paxos customers can buy, convert, or redeem PAXG directly, subject to applicable law. Paxos can freeze PAXG linked to illegal or sanctioned activity for any holder.
+
+For secondary swaps, apply your own sanctions controls and any rules under applicable law.
+
+Sources: [PAX Gold terms](https://www.paxos.com/terms-and-conditions/pax-gold-terms-conditions), [Paxos general terms](https://www.paxos.com/terms-and-conditions/general-terms-and-conditions)
+
 ### Robinhood Stock Tokens
 
 **Issuer:** Robinhood Assets (Jersey)
@@ -60,19 +110,15 @@ The issuer says these lists are not exhaustive and may change. Check the base pr
 
 Source: [Robinhood restricted jurisdictions](https://docs.robinhood.com/rhj/restricted-jurisdictions/)
 
-### Dinari dShares
+### Tether Gold (XAUt)
 
-**Issuer:** Dinari
+**Issuer:** TG Commodities
 
-Last reviewed December 17, 2026. Source updated October 14, 2026.
+{/* TODO: gold.tether.to/faq renders client-side and couldn't be read automatically. Check manually for a country list and add a review date. */}
 
-**Licensing pending.** Canada.
+The issuer excludes U.S. persons and other prohibited persons from direct purchase and redemption. Check the product terms and applicable rules for any secondary-market flow you offer.
 
-**Sanctions and regulatory restrictions (OFAC and FATF).** Afghanistan, Belarus, Bosnia and Herzegovina, Central African Republic, Croatia, Cuba, Democratic Republic of the Congo, Ethiopia, Guinea-Bissau, Iran, Iraq, Kosovo, Lebanon, Libya, North Macedonia, Mali, Montenegro, Myanmar, Nicaragua, North Korea, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria, Ukraine, Venezuela, Yemen, Zimbabwe.
-
-U.S. customers fall under a separate program whose tokens are restricted from DeFi use.
-
-Sources: [Dinari restrictions](https://docs.dinari.com/docs/restrictions), [U.S. program requirements](https://docs.dinari.com/docs/us)
+Sources: [Tether Gold FAQ](https://gold.tether.to/faq), [Tether Gold product disclosure](https://gold.tether.to/Relevant%20Information%20Document%20-%20TG%20Commodities%2C%20S.A.%20de%20C.V..pdf#page=16)
 
 ### xStocks
 
@@ -85,52 +131,6 @@ Sources: [Dinari restrictions](https://docs.dinari.com/docs/restrictions), [U.S.
 Check the prospectus and final terms for the specific xStock.
 
 Source: [Backed offering documents](https://assets.backed.fi/legal-documentation)
-
-### bStocks
-
-**Issuer:** BTech Holdings
-
-Last reviewed December 17, 2026. Source updated December 1, 2026.
-
-BTech doesn't publish a fixed country list. bStocks are offered only in Abu Dhabi Global Market (ADGM), with secondary access limited to supported jurisdictions. U.S. persons are excluded.
-
-**Use the eligibility endpoint.** Binance provides a public REST endpoint that returns whether a jurisdiction is eligible for bStocks. Query it rather than keeping your own copy of the list.
-
-{/* TODO: add the endpoint path once confirmed with Binance. */}
-
-Sources: [bStocks integration FAQ](https://www.binance.com/en/support/faq/detail/f0c03cd6509a4085b4cce1636f16be38), [Digital securities documentation](https://www.binance.com/en/about-legal/digital-securities-documentation)
-
-### Coinbase Tokenized Stocks
-
-**Issuer:** Coinbase Onchain SPV
-
-{/* TODO: coinbase.com/tokenize blocked automated reads. Check manually for a country list and add a review date. */}
-
-Availability is limited to eligible users in permitted jurisdictions outside the U.S. Confirm the rules for your market and product with Coinbase before enabling trades.
-
-Sources: [Coinbase Tokenize](https://www.coinbase.com/tokenize), [Base asset disclosures](https://www.base.org/assets)
-
-### PAX Gold (PAXG)
-
-**Issuer:** Paxos Trust
-
-Last reviewed December 17, 2026. Source modified December 7, 2026.
-
-Paxos doesn't publish a country list. Only verified Paxos customers can buy, convert, or redeem PAXG directly, subject to applicable law. Paxos can freeze PAXG linked to illegal or sanctioned activity for any holder.
-
-For secondary swaps, apply your own sanctions controls and any rules under applicable law.
-
-Sources: [PAX Gold terms](https://www.paxos.com/terms-and-conditions/pax-gold-terms-conditions), [Paxos general terms](https://www.paxos.com/terms-and-conditions/general-terms-and-conditions)
-
-### Tether Gold (XAUt)
-
-**Issuer:** TG Commodities
-
-{/* TODO: gold.tether.to/faq renders client-side and couldn't be read automatically. Check manually for a country list and add a review date. */}
-
-The issuer excludes U.S. persons and other prohibited persons from direct purchase and redemption. Check the product terms and applicable rules for any secondary-market flow you offer.
-
-Sources: [Tether Gold FAQ](https://gold.tether.to/faq), [Tether Gold product disclosure](https://gold.tether.to/Relevant%20Information%20Document%20-%20TG%20Commodities%2C%20S.A.%20de%20C.V..pdf#page=16)
 
 ## Verify the rules for a token
 
