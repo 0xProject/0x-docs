@@ -136,7 +136,18 @@
                             "maximum": 10000,
                             "default": 100
                         },
-                        "description": "The maximum acceptable slippage for each swap or bridge step of the cross-chain swap in basis points (100 = 1%)"
+                        "description": "The maximum acceptable slippage in basis points (100 = 1%). With `slippageMode=per-leg` it applies to each swap or bridge step, with `slippageMode=route` to the whole route"
+                    },
+                    {
+                        "name": "slippageMode",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["per-leg", "route"],
+                            "default": "per-leg"
+                        },
+                        "description": "How `slippageBps` applies. `per-leg` (default) applies it to each swap or bridge step on its own. `route` bounds the whole route: every quote satisfies `minBuyAmount >= floor(buyAmount × (10000 − slippageBps) / 10000)` and, below 10000, `minBuyAmount > 0`. A `route` request is rejected unless route mode is enabled for the integrator"
                     },
                     {
                         "name": "excludedBridges",
@@ -514,7 +525,7 @@
                                                                         "pattern": "^[-+]?(0|[1-9]\\d*)(\\.\\d+)?$"
                                                                     }
                                                                 ],
-                                                                "description": "The minimum amount of buyToken guaranteed across the entire cross-chain quote. This price is influenced by the `slippageBps` parameter"
+                                                                "description": "The minimum amount of buyToken guaranteed across the entire cross-chain quote. This price is influenced by the `slippageBps` parameter. With `slippageMode=route` it is at least `floor(buyAmount × (10000 − slippageBps) / 10000)`"
                                                             },
                                                             "fees": {
                                                                 "type": "object",
@@ -3157,7 +3168,18 @@
                             "maximum": 10000,
                             "default": 100
                         },
-                        "description": "The maximum acceptable slippage for each swap or bridge step of the cross-chain swap in basis points (100 = 1%)"
+                        "description": "The maximum acceptable slippage in basis points (100 = 1%). With `slippageMode=per-leg` it applies to each swap or bridge step, with `slippageMode=route` to the whole route"
+                    },
+                    {
+                        "name": "slippageMode",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["per-leg", "route"],
+                            "default": "per-leg"
+                        },
+                        "description": "How `slippageBps` applies. `per-leg` (default) applies it to each swap or bridge step on its own. `route` bounds the whole route: every quote satisfies `minBuyAmount >= floor(buyAmount × (10000 − slippageBps) / 10000)` and, below 10000, `minBuyAmount > 0`. A `route` request is rejected unless route mode is enabled for the integrator"
                     },
                     {
                         "name": "excludedBridges",
@@ -3304,7 +3326,7 @@
                                                                                     "pattern": "^[-+]?(0|[1-9]\\d*)(\\.\\d+)?$"
                                                                                 }
                                                                             ],
-                                                                            "description": "The minimum amount of buyToken guaranteed across the entire cross-chain quote. This price is influenced by the `slippageBps` parameter"
+                                                                            "description": "The minimum amount of buyToken guaranteed across the entire cross-chain quote. This price is influenced by the `slippageBps` parameter. With `slippageMode=route` it is at least `floor(buyAmount × (10000 − slippageBps) / 10000)`"
                                                                         },
                                                                         "fees": {
                                                                             "type": "object",
