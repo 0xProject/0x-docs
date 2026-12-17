@@ -436,9 +436,12 @@ navigation:
               - page: Enable RWA Trading
                 slug: enable-rwa-trading
                 path: docs/pages/rwa/guides/enable-rwa-trading.mdx
-              - page: RWA Geoblocking and Eligibility
+              - page: RWA Geoblocking and Eligibility (v1)
                 slug: jurisdiction-and-eligibility
                 path: docs/pages/rwa/guides/jurisdiction-and-eligibility.mdx
+              - page: RWA Geoblocking and Eligibility (v2)
+                slug: jurisdiction-and-eligibility-v2
+                path: docs/pages/rwa/guides/jurisdiction-and-eligibility-v2.mdx
               - page: RWA Quickstart
                 slug: quickstart
                 path: docs/pages/rwa/guides/quickstart.mdx

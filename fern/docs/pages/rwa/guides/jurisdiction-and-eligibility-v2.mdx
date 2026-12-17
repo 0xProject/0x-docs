@@ -1,0 +1,118 @@
+---
+title: "RWA Geoblocking and Eligibility (v2: full country lists)"
+description: "Find issuer restrictions and apply them to RWA trading in your integration."
+---
+
+Before offering a real-world asset (RWA), determine where and to whom you can offer it. The [0x RWA trading agreement](/rwa/rwa/introduction#your-responsibilities) requires you to block access from the United States, comprehensively sanctioned jurisdictions, and any jurisdiction excluded by applicable law or the issuer. It also requires you to apply any other conditions under applicable law or the issuer's rules.
+
+<Note>
+  This guide provides implementation recommendations for your own review. The
+  country lists below are copied from issuer sources on the dates shown and may
+  be out of date. You are responsible for independently verifying the applicable
+  rules, choosing controls for your product, and keeping them current under the
+  RWA trading agreement. Consult your legal or compliance team before enabling
+  an asset.
+</Note>
+
+## Issuer restrictions
+
+Each list reflects the issuer's published source on the date shown. Issuers can change their lists at any time. Always check the linked source before relying on a list in production.
+
+| Issuer and product | Published country list? | Last reviewed |
+| --- | --- | --- |
+| Ondo Global Markets · Ondo Stocks | Yes: 16 prohibited, 7 with investor conditions | Dec 17, 2026 |
+| Robinhood Assets (Jersey) · Stock Tokens | Yes: 4 restricted, 11 prohibited investor jurisdictions | Dec 17, 2026 |
+| Dinari · dShares | Yes: 32 unsupported | Dec 17, 2026 (source updated Oct 14, 2026) |
+| Backed · xStocks | {/* TODO: partner page returned 404; confirm source */} Yes | TODO |
+| BTech Holdings · bStocks | No. Use Binance's country eligibility endpoint | Dec 17, 2026 (source updated Dec 1, 2026) |
+| Coinbase Onchain SPV · Coinbase Tokenized Stocks | {/* TODO: page blocked automated fetch; check manually */} TODO | TODO |
+| Paxos Trust · PAX Gold (PAXG) | No. Applicable law and verified customers only | Dec 17, 2026 (source modified Dec 7, 2026) |
+| TG Commodities · Tether Gold (XAUt) | {/* TODO: FAQ renders client-side; check manually */} TODO | TODO |
+
+<AccordionGroup>
+  <Accordion title="Ondo Stocks (Ondo Global Markets)">
+    **Prohibited.** Individuals located or residing in, and entities organized or with a principal place of business in, these jurisdictions can't subscribe for, acquire, or redeem Ondo Stocks:
+
+    Afghanistan, Belarus, Canada, Crimea, Donetsk (DNR), Luhansk (LNR), Kherson and Zaporizhzhia regions of Ukraine, Sevastopol, Cuba, North Korea, Iran, Libya, Myanmar, Russia, Somalia, South Sudan, Sudan, Syria, United States (including states, possessions, territories, and federal districts), Venezuela.
+
+    U.S. persons under Regulation S Rule 902 are also prohibited, wherever they are located.
+
+    **Investor conditions.** Residents (and in some cases citizens) of these jurisdictions must meet an investor classification:
+
+    | Jurisdiction | Requirement |
+    | --- | --- |
+    | Brazil | Qualified or Professional Investor (CVM Resolution 30) |
+    | European Economic Area | MiFID II Professional Client or Qualified Investor |
+    | Hong Kong | Professional Investor |
+    | Malaysia | Sophisticated Investor |
+    | Singapore | Accredited or Institutional Investor |
+    | Switzerland | Professional or Institutional Client. Not available to individuals. |
+    | United Kingdom | Professional Client or Qualified Investor |
+
+    The same list applies to secondary-market acquisitions.
+
+    Sources: [Ondo Stocks eligibility](https://docs.ondo.finance/ondo-stocks/eligibility), [Secondary market restrictions](https://docs.ondo.finance/ondo-stocks/secondary-market-restrictions)
+  </Accordion>
+
+  <Accordion title="Stock Tokens (Robinhood Assets Jersey)">
+    **Restricted jurisdictions.** United States, Canada, United Kingdom, Switzerland. The products may not be offered, sold, or delivered in the U.S. or to U.S. persons (Regulation S).
+
+    **Prohibited investor jurisdictions.** Cuba, Belarus, Iran, North Korea, Russia, Syria, Ukraine, South Sudan, Sudan, Myanmar, Venezuela.
+
+    The issuer says these lists are "without limitation" and may change. Check the base prospectus and the token's final terms.
+
+    Source: [Robinhood restricted jurisdictions](https://docs.robinhood.com/rhj/restricted-jurisdictions/)
+  </Accordion>
+
+  <Accordion title="dShares (Dinari)">
+    **Licensing pending.** Canada.
+
+    **Sanctions and regulatory restrictions (OFAC and FATF).** Afghanistan, Belarus, Bosnia and Herzegovina, Central African Republic, Croatia, Cuba, Democratic Republic of the Congo, Ethiopia, Guinea-Bissau, Iran, Iraq, Kosovo, Lebanon, Libya, North Macedonia, Mali, Montenegro, Myanmar, Nicaragua, North Korea, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria, Ukraine, Venezuela, Yemen, Zimbabwe.
+
+    U.S. customers fall under a separate program whose tokens are restricted from DeFi use.
+
+    Sources: [Dinari restrictions](https://docs.dinari.com/docs/restrictions), [U.S. program requirements](https://docs.dinari.com/docs/us)
+  </Accordion>
+
+  <Accordion title="xStocks (Backed)">
+    {/* TODO: xstocks.com/partner returned 404 on Dec 17, 2026. Confirm the current source before publishing. */}
+    **Restricted.** United States (including U.S. persons), Canada, United Kingdom, Australia.
+
+    Check the prospectus and final terms for the specific xStock.
+
+    Sources: [Backed offering documents](https://assets.backed.fi/legal-documentation)
+  </Accordion>
+
+  <Accordion title="bStocks (BTech Holdings)">
+    BTech doesn't publish a fixed country list. bStocks are offered only in Abu Dhabi Global Market (ADGM), with secondary access limited to supported jurisdictions. U.S. persons are excluded.
+
+    **Use the eligibility endpoint.** Binance provides a public REST endpoint that returns whether a jurisdiction is eligible for bStocks. Query it rather than keeping your own copy of the list.
+
+    {/* TODO: add the endpoint path once confirmed with Binance. */}
+
+    Sources: [bStocks integration FAQ](https://www.binance.com/en/support/faq/detail/f0c03cd6509a4085b4cce1636f16be38), [Digital securities documentation](https://www.binance.com/en/about-legal/digital-securities-documentation)
+  </Accordion>
+
+  <Accordion title="PAX Gold (Paxos Trust)">
+    Paxos doesn't publish a country list. Only verified Paxos customers can buy, convert, or redeem PAXG directly, subject to applicable law. Paxos can freeze PAXG linked to illegal or sanctioned activity for any holder.
+
+    For secondary swaps, apply your own sanctions controls and any rules under applicable law.
+
+    Sources: [PAX Gold terms](https://www.paxos.com/terms-and-conditions/pax-gold-terms-conditions), [Paxos general terms](https://www.paxos.com/terms-and-conditions/general-terms-and-conditions)
+  </Accordion>
+
+  {/* TODO: Coinbase Tokenized Stocks and Tether Gold accordions. Both source pages blocked automated reads; fill in after a manual check. */}
+</AccordionGroup>
+
+## Verify the rules for a token
+
+1. **Identify the token by chain and contract address.** Match the address to an official issuer listing or contract registry and find the legal issuer and product documents. For example, to review a cross-chain swap into NVDAB, match the destination contract on BNB Chain to the bStocks listing and check BTech's rules for the user and trade. [Binance bStocks listings and contract addresses](https://www.binance.com/en/square/post/332986647950738)
+2. **Check the rules for the activity you offer.** Read the current prospectus, final terms, and issuer eligibility or distribution guidance. Check whether rules differ for secondary swaps, holding, transfers, or direct minting and redemption. Record which rules depend on current location, residence, U.S. person status, investor classification, or identity verification.
+3. **Confirm ambiguous rules with the issuer and your compliance team.** If the documents conflict or leave a jurisdiction, user type, or trade direction unclear, ask the issuer for clarification and keep that activity disabled until you've confirmed eligibility.
+4. **Keep a record and review it.** Save the source links, effective dates, last review date, and approved rules for each token. Assign an owner to monitor issuer notices, recheck before adding a jurisdiction or contract, and update your controls when the rules change.
+
+## Apply the rules in your app
+
+- **Check eligibility before offering a trade.** Evaluate both the sell and buy tokens, including the destination token in a cross-chain swap. An IP-based location check can help assess current location. Use additional verified information when the rules also depend on residence or investor status.
+- **Enforce the decision in the UI and backend.** Disable restricted trading actions and give users a clear message such as “Trading this asset is unavailable in your jurisdiction.” Apply the same policy before returning an actionable quote and before handing off a transaction for signing. Use your eligibility decision even when 0x returns a quote.
+- **Test each entry point before launch.** Cover an eligible user, a restricted user, and a user whose eligibility you cannot verify. Check buys and sells, bookmarked token pages, direct backend requests, and cross-chain destinations where supported. When required eligibility information is missing or conflicting, keep the affected trade unavailable pending verification.
