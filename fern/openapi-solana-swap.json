@@ -3,7 +3,7 @@
   "info": {
     "title": "Solana API",
     "description": "API for generating Solana swap instructions across aggregated DEX liquidity.",
-    "version": "0.3.56"
+    "version": "0.3.62"
   },
   "servers": [
     {
@@ -405,7 +405,7 @@
               },
               {
                 "$ref": "#/components/schemas/TransactionVersion",
-                "description": "Transaction format to target.\n`v0` (default) budgets routing by transaction bytes and the response may include address lookup tables.\n`v1` budgets routing by static account count (max 64) and never returns address lookup tables."
+                "description": "Transaction format to target.\n`v0` (default) limits transaction bytes and locks at most 64 accounts, including lookup table entries.\n`v1` budgets routing by static account count (max 64) and never returns address lookup tables."
               }
             ],
             "default": "v0"
