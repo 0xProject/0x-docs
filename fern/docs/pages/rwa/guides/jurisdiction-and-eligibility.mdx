@@ -1,5 +1,5 @@
 ---
-title: "RWA Geoblocking and Eligibility (v1: links only)"
+title: "RWA Geoblocking and Eligibility"
 description: "Find issuer restrictions and apply them to RWA trading in your integration."
 ---
 
@@ -14,7 +14,9 @@ Before offering a real-world asset (RWA), determine where and to whom you can of
 
 ## Issuer restrictions
 
-0x routes the issuers below today. See the [RWA solution page](https://0x.org/solution/rwas) for the current list. Sources reviewed December 17, 2026. These examples summarize selected restrictions. Check the linked sources and the latest offering documents for your token before using any restriction in production.
+The table below covers the main issuers 0x routes today, for quick reference. It is not exhaustive: 0x can route tokens from many other issuers. For any token not listed here, follow [Verify the rules for a token](#verify-the-rules-for-a-token) and do your own due diligence. See the [RWA solution page](https://0x.org/solution/rwas) for the featured issuers.
+
+Sources reviewed December 17, 2026. These examples summarize selected restrictions. Check the linked sources and the latest offering documents for your token before using any restriction in production.
 
 | Issuer and product | What to check | Official sources |
 | --- | --- | --- |
@@ -37,6 +39,24 @@ Before offering a real-world asset (RWA), determine where and to whom you can of
 2. **Check the rules for the activity you offer.** Read the current prospectus, final terms, and issuer eligibility or distribution guidance. Check whether rules differ for secondary swaps, holding, transfers, or direct minting and redemption. Record which rules depend on current location, residence, U.S. person status, investor classification, or identity verification.
 3. **Confirm ambiguous rules with the issuer and your compliance team.** If the documents conflict or leave a jurisdiction, user type, or trade direction unclear, ask the issuer for clarification and keep that activity disabled until you've confirmed eligibility.
 4. **Keep a record and review it.** Save the source links, effective dates, last review date, and approved rules for each token. Assign an owner to monitor issuer notices, recheck before adding a jurisdiction or contract, and update your controls when the rules change.
+
+## Detect a user's country
+
+If your app runs behind a CDN or hosting platform, you can read the user's country from a request header the platform adds. Each header holds a two-letter ISO 3166-1 country code based on the request's IP address.
+
+| Platform | Header | Setup |
+| --- | --- | --- |
+| Amazon CloudFront | `CloudFront-Viewer-Country` | Add the header to an origin request policy. [CloudFront headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html) |
+| Cloudflare | `CF-IPCountry` | Turn on IP geolocation for your zone. Returns `XX` when the country is unknown and `T1` for Tor. [Cloudflare HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/) |
+| Vercel | `x-vercel-ip-country` | Added automatically. [Vercel request headers](https://vercel.com/docs/headers/request-headers) |
+
+Keep these limits in mind:
+
+- **Read the header on your server.** Don't trust a country value sent by the browser. Check it in your backend before returning a quote or transaction.
+- **IP location shows where a request comes from, not where a user lives.** VPNs and proxies can hide a user's real location. Use additional verified information when an issuer's rules depend on residence, citizenship, or investor status.
+- **Treat a missing or unknown country as restricted.** Keep RWA trading unavailable until you can determine eligibility.
+
+These platforms are examples, not endorsements. Choose and test the method that fits your product and compliance requirements.
 
 ## Apply the rules in your app
 
