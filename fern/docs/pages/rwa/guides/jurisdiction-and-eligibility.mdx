@@ -1,0 +1,65 @@
+---
+title: "RWA Geoblocking and Eligibility"
+description: "Find issuer restrictions and apply them to RWA trading in your integration."
+---
+
+Before offering a real-world asset (RWA), determine where and to whom you can offer it. The [0x RWA trading agreement](/rwa/rwa/introduction#your-responsibilities) requires you to block access from the United States, comprehensively sanctioned jurisdictions, and any jurisdiction excluded by applicable law or the issuer. It also requires you to apply any other conditions under applicable law or the issuer's rules.
+
+<Note>
+  This guide provides implementation recommendations for your own review. You
+  are responsible for independently verifying the applicable rules, choosing
+  controls for your product, and keeping them current under the RWA trading
+  agreement. Consult your legal or compliance team before enabling an asset.
+</Note>
+
+## Issuer restrictions
+
+The table below covers the main issuers 0x routes today, for quick reference. It is not exhaustive: 0x can route tokens from many other issuers. For any token not listed here, follow [Verify the rules for a token](#verify-the-rules-for-a-token) and do your own due diligence. See the [RWA solution page](https://0x.org/solution/rwas) for the featured issuers.
+
+Sources reviewed December 17, 2026. These examples summarize selected restrictions. Check the linked sources and the latest offering documents for your token before using any restriction in production.
+
+| Issuer and product | What to check | Official sources |
+| --- | --- | --- |
+| Backed · xStocks | xStocks excludes U.S. persons and users in the U.S. Its partner guidance also lists restrictions in Canada, the UK, and Australia. Check the prospectus and final terms for the specific xStock. | [xStocks partner guidance](https://xstocks.com/partner), [Backed offering documents](https://assets.backed.fi/legal-documentation) |
+| Backpack Securities · Backpack tokenized stocks (ANT) | Backpack says its tokenized securities are available only in eligible jurisdictions and refers to its User Agreement. Check the user agreement and tokenized securities terms for the token. | [Backpack tokenized stocks](https://backpack.exchange/tokenized-stocks), [Backpack legal](https://support.backpack.exchange/legal) |
+| BTech Holdings · bStocks | Primary offering is in Abu Dhabi Global Market. Secondary access is limited to eligible users in permitted jurisdictions and excludes U.S. persons. Check the token's prospectus and the country eligibility endpoint Binance describes in its integration FAQ. | [bStocks integration FAQ](https://www.binance.com/en/support/faq/detail/f0c03cd6509a4085b4cce1636f16be38), [Digital securities documentation](https://www.binance.com/en/about-legal/digital-securities-documentation) |
+| Centrifuge · deRWA tokens (deSPXA, deJAAA) | Centrifuge offers deRWA tokens only outside the U.S. to non-U.S. persons under Regulation S, and not in any jurisdiction where the offering would be unlawful. It publishes no country list. Check the token's offering documents for investor requirements, such as professional-investor status for deJAAA. | [deSPXA launch](https://centrifuge.io/blog/despxa-on-base), [Centrifuge docs](https://docs.centrifuge.io) |
+| Coinbase Onchain SPV · Coinbase Tokenized Stocks | Availability is limited to eligible users in permitted jurisdictions outside the U.S. Confirm the rules for your market and product with Coinbase before enabling trades. | [Coinbase Tokenize](https://www.coinbase.com/tokenize), [Base asset disclosures](https://www.base.org/assets) |
+| Maple International Operations SPC · syrupUSDC, syrupUSDT | Maple lists 34 restricted jurisdictions, including the U.S., Australia, and sanctioned countries. The restriction covers residents, citizens, entities organized there, and anyone accessing from there. | [Syrup available jurisdictions](https://docs.maple.finance/legal/syrupusdc-and-syrupusdt-available-jurisdictions), [Syrup interface terms](https://docs.maple.finance/legal/interface-terms-of-use-syrupusdc-and-syrupusdt) |
+| Ondo Global Markets · Ondo Stocks | Ondo prohibits acquisition by people located or resident in specified jurisdictions, including the U.S. and Canada. U.S. persons are also excluded. Some other jurisdictions have investor eligibility conditions. Review the rules for secondary-market activity separately. | [Ondo Stocks eligibility](https://docs.ondo.finance/ondo-stocks/eligibility), [Secondary market restrictions](https://docs.ondo.finance/ondo-stocks/secondary-market-restrictions) |
+| Paxos Trust · PAX Gold (PAXG) | Direct purchase, conversion, and redemption through Paxos require verified customers and are subject to applicable law. Verify the geographic restrictions that apply to the activity your app offers. | [PAX Gold terms](https://www.paxos.com/terms-and-conditions/pax-gold-terms-conditions), [Paxos general terms](https://www.paxos.com/terms-and-conditions/general-terms-and-conditions) |
+| Reserve (ABC Labs) · Reserve index DTFs (PHOTON, BUILDOUT, POWER, NEOCLOUD, ROBOTS) | DTFs are issued by smart contracts, not a Reserve entity, and Reserve publishes no country list. Its terms bar sanctioned users and prohibit using DTFs that hold Ondo assets in violation of Ondo's eligibility rules. Check each DTF's basket and apply the rules of the underlying issuers. | [Reserve terms](https://reserve.org/terms_and_conditions), [Ondo Stocks eligibility](https://docs.ondo.finance/ondo-stocks/eligibility) |
+| Robinhood Assets (Jersey) · Stock Tokens | The issuer excludes U.S. persons and offers, sales, or delivery in the U.S. It also lists restricted jurisdictions including Canada, the UK, and Switzerland. Check the prohibited investor list and the token's final terms. | [Robinhood restricted jurisdictions](https://docs.robinhood.com/rhj/restricted-jurisdictions/) |
+| St0x · St0x tokenized stocks | St0x blocks its website for visitors from restricted countries, including the U.S., and publishes no country list outside that block. Get St0x's eligibility terms from St0x directly before enabling trades. | [St0x](https://st0x.io) |
+| TG Commodities · Tether Gold (XAUt) | The issuer excludes U.S. persons and other prohibited persons from direct purchase and redemption. Check the product terms and applicable rules for any secondary-market flow you offer. | [Tether Gold FAQ](https://gold.tether.to/faq), [Tether Gold product disclosure](https://gold.tether.to/Relevant%20Information%20Document%20-%20TG%20Commodities%2C%20S.A.%20de%20C.V..pdf#page=16) |
+
+## Verify the rules for a token
+
+1. **Identify the token by chain and contract address.** Match the address to an official issuer listing or contract registry and find the legal issuer and product documents. For example, to review a cross-chain swap into NVDAB, match the destination contract on BNB Chain to the bStocks listing and check BTech's rules for the user and trade. [Binance bStocks listings and contract addresses](https://www.binance.com/en/square/post/332986647950738)
+2. **Check the rules for the activity you offer.** Read the current prospectus, final terms, and issuer eligibility or distribution guidance. Check whether rules differ for secondary swaps, holding, transfers, or direct minting and redemption. Record which rules depend on current location, residence, U.S. person status, investor classification, or identity verification.
+3. **Confirm ambiguous rules with the issuer and your compliance team.** If the documents conflict or leave a jurisdiction, user type, or trade direction unclear, ask the issuer for clarification and keep that activity disabled until you've confirmed eligibility.
+4. **Keep a record and review it.** Save the source links, effective dates, last review date, and approved rules for each token. Assign an owner to monitor issuer notices, recheck before adding a jurisdiction or contract, and update your controls when the rules change.
+
+## Detect a user's country
+
+If your app runs behind a CDN or hosting platform, you can read the user's country from a request header the platform adds. Each header holds a two-letter ISO 3166-1 country code based on the request's IP address.
+
+| Platform | Header | Setup |
+| --- | --- | --- |
+| Amazon CloudFront | `CloudFront-Viewer-Country` | Add the header to an origin request policy. [CloudFront headers](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html) |
+| Cloudflare | `CF-IPCountry` | Turn on IP geolocation for your zone. Returns `XX` when the country is unknown and `T1` for Tor. [Cloudflare HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/) |
+| Vercel | `x-vercel-ip-country` | Added automatically. [Vercel request headers](https://vercel.com/docs/headers/request-headers) |
+
+Keep these limits in mind:
+
+- **Read the header on your server.** Don't trust a country value sent by the browser. Check it in your backend before returning a quote or transaction.
+- **IP location shows where a request comes from, not where a user lives.** VPNs and proxies can hide a user's real location. Use additional verified information when an issuer's rules depend on residence, citizenship, or investor status.
+- **Treat a missing or unknown country as restricted.** Keep RWA trading unavailable until you can determine eligibility.
+
+These platforms are examples, not endorsements. Choose and test the method that fits your product and compliance requirements.
+
+## Apply the rules in your app
+
+- **Check eligibility before offering a trade.** Evaluate both the sell and buy tokens, including the destination token in a cross-chain swap. An IP-based location check can help assess current location. Use additional verified information when the rules also depend on residence or investor status.
+- **Enforce the decision in the UI and backend.** Disable restricted trading actions and give users a clear message such as “Trading this asset is unavailable in your jurisdiction.” Apply the same policy before returning an actionable quote and before handing off a transaction for signing. Use your eligibility decision even when 0x returns a quote.
+- **Test each entry point before launch.** Cover an eligible user, a restricted user, and a user whose eligibility you cannot verify. Check buys and sells, bookmarked token pages, direct backend requests, and cross-chain destinations where supported. When required eligibility information is missing or conflicting, keep the affected trade unavailable pending verification.

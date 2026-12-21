@@ -10,7 +10,7 @@ RWAs are available through the APIs you already use. If you have a Swap API inte
 <Note>
   RWA trading is **blocked by default**. Your team must opt in once before any
   RWA quote will be returned. See [Enable RWA
-  Trading](/rwa/guides/enable-rwa-trading).
+  Trading](/rwa/rwa/guides/enable-rwa-trading).
 </Note>
 
 <Tip>
@@ -61,6 +61,8 @@ How you enforce this is up to you, for example geo-blocking restricted regions a
   width="400"
 />
 
+See [RWA Geoblocking and Eligibility](/rwa/rwa/guides/jurisdiction-and-eligibility) for issuer sources and steps to verify and apply eligibility rules.
+
 {/* TODO(pre-launch): RWA token metadata in API responses is still TBD. If it ships, uncomment and update the field names below, and add the response fields to the quickstart.
 
 ### Use token metadata to set your own rules
@@ -101,13 +103,21 @@ Swap API responses include metadata for any RWA token in the trade, such as its 
 
 <Card
   title="Enable RWA Trading"
-  href="/rwa/guides/enable-rwa-trading"
+  href="/rwa/rwa/guides/enable-rwa-trading"
   icon="unlock"
 >
   Opt in from the 0x Dashboard. Required before your first RWA quote.
 </Card>
 
-<Card title="RWA Quickstart" href="/rwa/guides/quickstart" icon="rocket">
+<Card
+  title="RWA Geoblocking and Eligibility"
+  href="/rwa/rwa/guides/jurisdiction-and-eligibility"
+  icon="earth-americas"
+>
+  Find issuer restrictions and apply them in your app.
+</Card>
+
+<Card title="RWA Quickstart" href="/rwa/rwa/guides/quickstart" icon="rocket">
   Price and execute your first RWA trade with Swap API.
 </Card>
 

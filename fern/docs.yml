@@ -63,12 +63,14 @@ navigation:
   - tab: overview
     layout:
       - section: Introduction
+        collapsed: open-by-default
         slug: introduction
         icon: fa-regular fa-compass
         contents:
           - page: Welcome
             path: docs/pages/index.mdx
           - section: Quickstart
+            collapsed: open-by-default
             contents:
               - page: Create a 0x API Key
                 slug: getting-started
@@ -77,6 +79,7 @@ navigation:
                 slug: swap-tokens-with-0x-swap-api
                 path: docs/pages/0x-swap-api/guides/swap-tokens-with-0x-swap-api.mdx
           - section: Develop with AI
+            collapsed: open-by-default
             contents:
               - page: Using AI with 0x
                 slug: using-ai-with-0x
@@ -113,6 +116,7 @@ navigation:
             path: docs/pages/need-help/contact-support.mdx
 
       - section: Core Concepts
+        collapsed: open-by-default
         slug: core-concepts
         icon: fa-regular fa-books
         contents:
@@ -123,6 +127,7 @@ navigation:
             slug: 0x-cheat-sheet
             path: docs/pages/core-concepts/0x-cheat-sheet.mdx
           - section: Contracts
+            collapsed: open-by-default
             slug: contracts
             path: docs/pages/core-concepts/contracts.mdx
             contents:
@@ -149,6 +154,7 @@ navigation:
             path: docs/pages/core-concepts/transaction-data.mdx
 
       - section: Developer Resources
+        collapsed: open-by-default
         slug: developer-resources
         icon: fa-regular fa-screwdriver-wrench
         contents:
@@ -168,6 +174,7 @@ navigation:
   - tab: evm
     layout:
       - section: EVM Swap API
+        collapsed: open-by-default
         slug: 0x-swap-api
         icon: fa-regular fa-shuffle
         contents:
@@ -175,6 +182,7 @@ navigation:
             slug: introduction
             path: docs/pages/0x-swap-api/introduction.mdx
           - section: Guides
+            collapsed: open-by-default
             slug: guides
             contents:
               - page: Swap Tokens with Swap API
@@ -193,6 +201,7 @@ navigation:
                 slug: troubleshooting-swap-api
                 path: docs/pages/0x-swap-api/guides/troubleshooting-swap-api.mdx
               - section: Permit2
+                collapsed: open-by-default
                 slug: permit2
                 contents:
                   - page: Swap Tokens with Permit2
@@ -207,6 +216,7 @@ navigation:
           - link: API Reference
             href: /api-reference/evm-ap-is/swap/allowanceholder-getquote
           - section: Additional Topics
+            collapsed: open-by-default
             slug: additional-topics
             contents:
               - page: Set Token Allowances
@@ -247,6 +257,7 @@ navigation:
             path: docs/pages/introduction/faq.mdx
 
       - section: EVM Gasless API
+        collapsed: open-by-default
         slug: gasless-api
         icon: fa-regular fa-gas-pump
         contents:
@@ -254,6 +265,7 @@ navigation:
             slug: introduction
             path: docs/pages/gasless-api/introduction.mdx
           - section: Guides
+            collapsed: open-by-default
             slug: guides
             contents:
               - page: Get Started
@@ -271,6 +283,7 @@ navigation:
             href: /evm/0x-swap-api/faq#gasless-api
 
       - section: EVM Trade Analytics API
+        collapsed: open-by-default
         slug: trade-analytics-api
         icon: fa-regular fa-chart-bar
         contents:
@@ -284,6 +297,7 @@ navigation:
             href: /docs/introduction/faq#trade-analytics-api
 
       - section: Need Help?
+        collapsed: open-by-default
         slug: need-help
         icon: fa-regular fa-circle-question
         contents:
@@ -303,6 +317,7 @@ navigation:
   - tab: solana
     layout:
       - section: Solana Swap API
+        collapsed: open-by-default
         slug: solana-swap-api
         icon: fa-regular fa-shuffle
         contents:
@@ -316,6 +331,7 @@ navigation:
             href: /api-reference/solana-swap-api/swap/instructions
 
       - section: Guides
+        collapsed: open-by-default
         slug: guides
         icon: fa-regular fa-book
         contents:
@@ -330,6 +346,7 @@ navigation:
             path: docs/pages/solana-swap-api/guides/sponsored-swaps.mdx
 
       - section: Need Help?
+        collapsed: open-by-default
         slug: need-help
         icon: fa-regular fa-circle-question
         contents:
@@ -346,6 +363,7 @@ navigation:
   - tab: cross-chain
     layout:
       - section: Cross-Chain API
+        collapsed: open-by-default
         slug: cross-chain-api
         icon: fa-regular fa-bridge
         contents:
@@ -355,6 +373,7 @@ navigation:
           - link: Supported Chains and Providers
             href: /docs/introduction/supported-chains#cross-chain-api
           - section: Guides
+            collapsed: open-by-default
             slug: guides
             contents:
               - page: Get started
@@ -383,6 +402,7 @@ navigation:
           - link: API Reference
             href: /api-reference/cross-chain-ap-is/cross-chain/cross-chain-get-quotes
           - section: Key Concepts
+            collapsed: open-by-default
             slug: key-concepts
             contents:
               - page: Tracking Transaction Status
@@ -405,6 +425,7 @@ navigation:
             target: _blank
 
       - section: Need Help?
+        collapsed: open-by-default
         slug: need-help
         icon: fa-regular fa-circle-question
         contents:
@@ -424,6 +445,7 @@ navigation:
   - tab: rwa
     layout:
       - section: RWA
+        collapsed: open-by-default
         slug: rwa
         icon: fa-regular fa-building-columns
         contents:
@@ -431,11 +453,15 @@ navigation:
             slug: introduction
             path: docs/pages/rwa/introduction.mdx
           - section: Guides
+            collapsed: open-by-default
             slug: guides
             contents:
               - page: Enable RWA Trading
                 slug: enable-rwa-trading
                 path: docs/pages/rwa/guides/enable-rwa-trading.mdx
+              - page: RWA Geoblocking and Eligibility
+                slug: jurisdiction-and-eligibility
+                path: docs/pages/rwa/guides/jurisdiction-and-eligibility.mdx
               - page: RWA Quickstart
                 slug: quickstart
                 path: docs/pages/rwa/guides/quickstart.mdx
@@ -446,6 +472,7 @@ navigation:
             target: _blank
 
       - section: Need Help?
+        collapsed: open-by-default
         slug: need-help
         icon: fa-regular fa-circle-question
         contents:
