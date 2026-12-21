@@ -108,6 +108,17 @@
                         "description": "The Solana address that will pay for transaction fees when the origin chain is Solana. Only applicable for Solana origin chains"
                     },
                     {
+                        "name": "solanaTransactionVersion",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["v0", "v1"],
+                            "default": "v0"
+                        },
+                        "description": "Transaction version for Solana origins. Defaults to v0. Select v1 only if the wallet can sign and send v1. Routes that cannot produce the requested version are omitted. Other origin chains ignore this parameter."
+                    },
+                    {
                         "name": "solanaEphemeralSignerPubkey",
                         "in": "query",
                         "required": false,
@@ -3138,6 +3149,17 @@
                             "type": "string"
                         },
                         "description": "The Solana address that will pay for transaction fees when the origin chain is Solana. Only applicable for Solana origin chains"
+                    },
+                    {
+                        "name": "solanaTransactionVersion",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["v0", "v1"],
+                            "default": "v0"
+                        },
+                        "description": "Transaction version for Solana origins. Defaults to v0. Select v1 only if the wallet can sign and send v1. Routes that cannot produce the requested version are omitted. Other origin chains ignore this parameter."
                     },
                     {
                         "name": "solanaEphemeralSignerPubkey",
