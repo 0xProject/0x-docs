@@ -147,8 +147,10 @@ When `status` reaches `bridge_filled`, the BTC has been sent to `destinationAddr
 
 ### 1. Fetch a quote
 
-Set `originChain` to `bitcoin` and `sellToken` to `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`. If `originAddress` is a wrapped SegWit (`3...`) address, also pass its 33-byte compressed public key in `bitcoinOriginPublicKey`.
+Set `originChain` to `bitcoin` and `sellToken` to `bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8`. Choose the request shape that matches your `originAddress` type.
 
+<Tabs>
+  <Tab title="Native SegWit, Taproot, or Legacy">
 ```typescript
 const quotesParams = new URLSearchParams({
     originChain: 'bitcoin', // Bitcoin mainnet
@@ -156,10 +158,8 @@ const quotesParams = new URLSearchParams({
     sellToken: 'bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8', // native BTC
     buyToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
     sellAmount: '1000000', // 0.01 BTC (8 decimals)
-    originAddress: '$USER_BITCOIN_ADDRESS', // Bitcoin address that holds confirmed UTXOs
+    originAddress: '$USER_BITCOIN_ADDRESS', // bc1q... (42 chars), bc1p..., or compressed 1...
     destinationAddress: '$USER_EVM_ADDRESS', // Base address that receives the USDC
-    // Required only for wrapped SegWit (3...) origins:
-    // bitcoinOriginPublicKey: '02...',
     sortQuotesBy: 'price',
     maxNumQuotes: '3',
 });
@@ -171,6 +171,42 @@ const headers = {
 const response = await fetch('https://api.0x.org/cross-chain/quotes?' + quotesParams.toString(), { headers });
 const quoteResponse = await response.json();
 ```
+  </Tab>
+  <Tab title="Wrapped SegWit (3...)">
+For a `3...` (P2SH-P2WPKH) origin, also pass the 33-byte compressed SEC1 public key in `bitcoinOriginPublicKey` without a `0x` prefix.
+
+```typescript
+import * as ecc from 'tiny-secp256k1';
+import { ECPairFactory } from 'ecpair';
+
+const ECPair = ECPairFactory(ecc);
+const keyPair = ECPair.fromWIF(process.env.BITCOIN_WIF!);
+if (!keyPair.compressed) {
+    throw new Error('Wrapped SegWit origins require a compressed public key.');
+}
+
+const quotesParams = new URLSearchParams({
+    originChain: 'bitcoin', // Bitcoin mainnet
+    destinationChain: 'base', // Base mainnet
+    sellToken: 'bc1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqmql8k8', // native BTC
+    buyToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
+    sellAmount: '1000000', // 0.01 BTC (8 decimals)
+    originAddress: '$USER_WRAPPED_SEGWIT_ADDRESS', // Mainnet 3... address
+    bitcoinOriginPublicKey: Buffer.from(keyPair.publicKey).toString('hex'), // 66 hex chars, starts with 02 or 03
+    destinationAddress: '$USER_EVM_ADDRESS', // Base address that receives the USDC
+    sortQuotesBy: 'price',
+    maxNumQuotes: '3',
+});
+
+const headers = {
+    '0x-api-key': '[api-key]', // Get your API key from https://dashboard.0x.org/apps
+};
+
+const response = await fetch('https://api.0x.org/cross-chain/quotes?' + quotesParams.toString(), { headers });
+const quoteResponse = await response.json();
+```
+  </Tab>
+</Tabs>
 
 Review these response details before signing:
 
@@ -239,8 +275,10 @@ A Bitcoin block confirmation takes about 10 minutes.
 
 ### 2. Sign the PSBT
 
-Decode the hex PSBT from `quote.transaction.details.psbt`, sign all inputs, finalize them, and extract the raw transaction hex.
+Decode the hex PSBT from `quote.transaction.details.psbt`, sign all inputs for your origin address type, finalize them, and extract the raw transaction hex.
 
+<Tabs>
+  <Tab title="Native SegWit (bc1q...)">
 ```typescript
 import * as bitcoin from 'bitcoinjs-lib';
 import * as ecc from 'tiny-secp256k1';
@@ -248,7 +286,7 @@ import { ECPairFactory } from 'ecpair';
 
 bitcoin.initEccLib(ecc);
 const ECPair = ECPairFactory(ecc);
-const keyPair = ECPair.fromWIF(process.env.BITCOIN_WIF);
+const keyPair = ECPair.fromWIF(process.env.BITCOIN_WIF!);
 
 const quote = quoteResponse.quotes[0];
 const psbt = bitcoin.Psbt.fromHex(quote.transaction.details.psbt.replace(/^0x/, ''));
@@ -257,6 +295,85 @@ psbt.finalizeAllInputs();
 
 const rawTx = psbt.extractTransaction().toHex();
 ```
+  </Tab>
+  <Tab title="Taproot (bc1p...)">
+For BIP 86 Taproot key-path spends, attach your x-only internal public key (`tapInternalKey`) to each input and sign with the tweaked key pair.
+
+```typescript
+import * as bitcoin from 'bitcoinjs-lib';
+import * as ecc from 'tiny-secp256k1';
+import { ECPairFactory } from 'ecpair';
+
+bitcoin.initEccLib(ecc);
+const ECPair = ECPairFactory(ecc);
+const keyPair = ECPair.fromWIF(process.env.BITCOIN_WIF!);
+
+// Strip the 1-byte parity prefix to get the 32-byte x-only internal public key.
+const xOnlyPubkey = Buffer.from(keyPair.publicKey.subarray(1, 33));
+const tweakedSigner = keyPair.tweak(
+    bitcoin.crypto.taggedHash('TapTweak', xOnlyPubkey),
+);
+
+const quote = quoteResponse.quotes[0];
+const psbt = bitcoin.Psbt.fromHex(quote.transaction.details.psbt.replace(/^0x/, ''));
+
+for (let i = 0; i < psbt.inputCount; i++) {
+    psbt.updateInput(i, { tapInternalKey: xOnlyPubkey });
+}
+
+psbt.signAllInputs(tweakedSigner);
+psbt.finalizeAllInputs();
+
+const rawTx = psbt.extractTransaction().toHex();
+```
+  </Tab>
+  <Tab title="Wrapped SegWit (3...)">
+0x already attaches the P2SH-P2WPKH `redeemScript` to every input using `bitcoinOriginPublicKey`. Sign directly with your compressed key pair.
+
+```typescript
+import * as bitcoin from 'bitcoinjs-lib';
+import * as ecc from 'tiny-secp256k1';
+import { ECPairFactory } from 'ecpair';
+
+bitcoin.initEccLib(ecc);
+const ECPair = ECPairFactory(ecc);
+const keyPair = ECPair.fromWIF(process.env.BITCOIN_WIF!);
+if (!keyPair.compressed) {
+    throw new Error('Wrapped SegWit origins require a compressed public key.');
+}
+
+const quote = quoteResponse.quotes[0];
+const psbt = bitcoin.Psbt.fromHex(quote.transaction.details.psbt.replace(/^0x/, ''));
+psbt.signAllInputs(keyPair);
+psbt.finalizeAllInputs();
+
+const rawTx = psbt.extractTransaction().toHex();
+```
+  </Tab>
+  <Tab title="Legacy (1...)">
+0x already attaches the verified full previous transaction (`non_witness_utxo`) to every legacy input. Verify that your key is compressed before signing.
+
+```typescript
+import * as bitcoin from 'bitcoinjs-lib';
+import * as ecc from 'tiny-secp256k1';
+import { ECPairFactory } from 'ecpair';
+
+bitcoin.initEccLib(ecc);
+const ECPair = ECPairFactory(ecc);
+const keyPair = ECPair.fromWIF(process.env.BITCOIN_WIF!);
+if (!keyPair.compressed) {
+    throw new Error('Legacy P2PKH origins require a compressed public key.');
+}
+
+const quote = quoteResponse.quotes[0];
+const psbt = bitcoin.Psbt.fromHex(quote.transaction.details.psbt.replace(/^0x/, ''));
+psbt.signAllInputs(keyPair);
+psbt.finalizeAllInputs();
+
+const rawTx = psbt.extractTransaction().toHex();
+```
+  </Tab>
+</Tabs>
 
 <Accordion title="Signing details by address type">
 - Sign every input with **`SIGHASH_ALL`**. Returned PSBTs set each input's `sequence` to `0xfffffffd`, which signals **opt-in Replace-By-Fee** ([BIP 125](https://bips.dev/125/)) with relative locktime disabled ([BIP 68](https://bips.dev/68/)). 0x does not build or broadcast replacement transactions.
