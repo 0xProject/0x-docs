@@ -1,0 +1,60 @@
+---
+tags: []
+---
+
+#### 📣 Announcements
+
+- **X Layer is now live**: X Layer (`196`) is generally available across the Swap, Gasless, and Cross-Chain APIs, with native DEX and launchpad coverage from launch. [See supported chains](https://docs.0x.org/docs/introduction/supported-chains).
+
+#### New Chains
+
+- **X Layer:** Now supported in Swap API, Gasless API, and Cross-Chain API (chain ID `196`).
+
+#### New Liquidity Sources
+
+- **Arbitrum:** Added Fraxswap V2, PancakeSwap Stable, and SushiSwap V3.
+- **Arc:** Added PancakeSwap Infinity CL.
+- **Avalanche:** Added Fraxswap V2 and SushiSwap V3.
+- **Base:** Added Doppler AMM Launch markets, Flap, SectorOne, and Syntropia.
+- **BSC:** Added Curve, DOOAR V2 (Stepn), FstSwap (Uniswap V2), Genius V5, and SushiSwap V3.
+- **Ethereum:** Added CommunityV3 (Uniswap V3) and Theorem (Algebra).
+- **HyperEVM:** Added Curve and RingSwap V2.
+- **Ink:** Added Qwire (Uniswap V4).
+- **Linea:** Added SushiSwap V2.
+- **Mantle:** Added iZiSwap.
+- **Optimism:** Added Fraxswap V2 and SushiSwap V2.
+- **Polygon:** Added Fraxswap V2.
+- **X Layer:** Added Curve, DackieSwap V3 (Uniswap V3), DYORSwap V2 (Uniswap V2), Flap, OkieSwap V3 (Uniswap V3), OkieSwap StableSwap, Pendle, PotatoSwap V2 (Uniswap V2), PotatoSwap V3 (Uniswap V3), QuickSwap V3 (Algebra), RevoSwap V3 (Uniswap V3), StationDex V3 (Uniswap V3), Uniswap V2, V3, and V4, and WOOFi V2.
+
+#### New Features
+
+- **`includedSources` in Swap API**: Restrict a price or quote to a comma-separated list of liquidity sources. Mutually exclusive with `excludedSources`; sources that need team approval return `PROTECTED_SOURCES_NOT_ALLOWED` (403) when your team does not have it.
+- **X Layer bridging in Cross-Chain API**: X Layer is quotable as both origin and destination over Relay, CCIP, NEAR Intents, LayerZero OFT, and Circle CCTP in standard and fast modes.
+- **`solanaTransactionVersion` in Cross-Chain API**: Choose `v0` (default) or `v1` transactions for Solana-origin quotes. Select `v1` only if the wallet can sign and send it; routes that cannot produce the requested version are omitted.
+
+#### Bug Fixes
+
+- Fixed gas limits that were too low on Robinhood Chain when data posting costs rise, and on routes through Aerodrome pools.
+- Fixed `buyAmount` (exact-out) quotes in Swap API that failed validation for very small and very large trades.
+- Fixed missing Uniswap V4 liquidity when selling fee-on-transfer tokens and xStocks.
+- Swaps through a single PancakeSwap Infinity Bin pool now revert when the output is below `minBuyAmount`.
+- Fixed trades skipped between pages in `/trade-analytics/swap` and `/trade-analytics/gasless`. Rerun past reports from the first page to recover any missing trades.
+- `/cross-chain/status` now reports failed Relay transfers that have no refund as `manual_action_required` instead of `refund_pending`.
+- `/cross-chain/status` now includes refund transaction hashes that were missing for some NEAR Intents transfers.
+- Cross-Chain API no longer drops Solana-origin quotes when the taker holds no SOL.
+
+#### Breaking Changes
+
+- **Abstract is no longer supported**: Abstract (`2741`) was removed from Swap API, Gasless API, and Cross-Chain API following the chain's shutdown.
+- **`slippagePpm` minimum in Gasless API**: `/gasless/price` and `/gasless/quote` now reject `slippagePpm` values below 3000 (0.30%), matching the existing `slippageBps` minimum of 30.
+- **Mayan MCTP retired in Cross-Chain API**: `mayan_mctp` is no longer a valid bridge provider ID. Use `mayan_fast_mctp` instead.
+- **Retired LayerZero OFT routes in Cross-Chain API**: weETH from Scroll to Ethereum, USDT0 between Unichain and Berachain, HyperEVM, Ink, Monad, and Optimism, and all kBTC and ZRO routes are no longer quoted over OFT. kBTC remains available over CCIP.
+
+#### Documentation
+
+- Split the Contracts page into separate Settler, AllowanceHolder, and Permit2 pages, with new guidance on validating the Settler address.
+- Added an RWA Geoblocking and Eligibility guide covering issuer restrictions and how to enforce them.
+
+#### Chores
+
+- Removed liquidity sources that stopped trading: Balancer V3 (all chains except Sonic), Bean Exchange (Monad), and LFJ PoE (Monad).
